@@ -3,6 +3,17 @@
 Updated: 2026-11-18 (session 1). Branch: `feature/orbitdrive-foundation`.
 
 
+## Site, bolder pass (branch `feature/site-bolder`, from main 31f54d4), 2026-12-02: awaiting owner review of before/after screenshots, NOT merged, NOT deployed
+
+Owner brief: same structure and restraint, bolder. No facts, prices, security wording or legal pages changed; one new section (the framed screenshot) at the owner's request.
+- Hero: full-width stage, headline now one line so the animation fills the fold. Phone screen is 300x642 units (was 158x352; about 1.9x each way, over 3x in area). The PC is filled surfaces with a visible file list that uses the demo's sample picture names, sizes and thumbnails. Orbit line is 6 units with two soft accent layers behind it; the file icon peaks about 2.5x its resting size; the landing is two rings and a one-off edge light on the phone, then the preview opens. Reduced motion and no-JS show the final frame (preview open, line drawn, no rings).
+- Demo: opens in Photos > Trip to the north, icon view, with thumbnails, plus the hint "Click a picture". One click opens a preview image. Camp at dusk, Lake at noon, Sunrise over the valley and Garden in spring now open a picture. The pictures are regenerated from `capture/make-demo-files.py` (its fixed seeds; the sizes 56.9, 50.6 and 57.1 KB and the Sunrise crop of `desktop-07` match the shipped screenshots) and stored as small webp copies in `assets/pics` (360 px thumbnails, 1000 px previews). The PDF preview is still the real screenshot, and Invoice 1043 still says there is no preview. Demo note wording updated to say the pictures are made-up sample images.
+- New section `#shot` between the demo and "How a file travels": `desktop-07-preview-image.webp` in a CSS browser frame, 1600x1000 set, lazy, with alt text and a one-line caption.
+- Rhythm: page and band backgrounds alternate (demo, travel, pricing are bands; `--band` is slightly darker than before, kept light enough that the selected tab on the product page still passes contrast). Soft shadows and a faint accent glow behind the phone, demo, frame and diagram. Still one accent colour.
+- Travel diagram: nodes 192 units across (was 132), labels 28 and 21 (was 17 and 14); the figure is about 55 percent taller on desktop and the phone version is bigger by about the same factor.
+- Tests: demo test rewritten for the new start state (still covers sort, filter, list and icon view, Escape and focus return, PDF preview and the honest no-preview message); keyboard test covers a picture and a folder; new tests for hero size, landing, framed screenshot, diagram size and section rhythm. Nothing weakened.
+- Evidence: screenshots and hero frames in `/home/claude/site-redesign-out/bolder/{before,after}` (not committed).
+
 ## Site redesign (branch `redesign/site`, from main 21af067), 2026-12-02: owner approved merge and deploy (R67)
 
 Owner-requested redesign of the marketing site (`apps/site`) plus one presentation-only change in the web app. The owner later approved finishing it and taking it live through deploy-web (2026-12-02). Facts, prices, legal pages and security wording are unchanged (relocated, not edited).

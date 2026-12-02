@@ -13,6 +13,7 @@
 <meta property="og:title" content="MyOrbitDrive: Your PC files, wherever you are"><meta property="og:description" content="Open the folders you choose from your phone or any browser. You approve every folder and device.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://myorbitdrive.app/"><meta property="og:image" content="https://myorbitdrive.app/assets/og-image-1200x630.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/shots/phone-05-explorer.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"MyOrbitDrive","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows","description":"Open approved folders on your Windows PC from your phone or any browser."}</script>
 </head>
@@ -53,68 +54,96 @@
     </div>
   </div>
   <figure class="stage" id="stage">
-    <svg class="d" viewBox="0 0 1160 440" width="1160" height="440" aria-hidden="true" focusable="false">
-      <defs><clipPath id="phone-clip"><rect x="910" y="54" width="158" height="352" rx="22"/></clipPath></defs>
+    <svg class="d" viewBox="0 0 1160 700" width="1160" height="700" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id="phone-clip"><rect x="815" y="29" width="300" height="642" rx="34"/></clipPath>
+        <clipPath id="pc-clip"><rect x="42" y="268" width="548" height="336" rx="10"/></clipPath>
+      </defs>
       <g>
-        <rect class="ink ink-fill" x="70" y="140" width="330" height="200" rx="14"/>
-        <rect class="screen-bg" x="86" y="156" width="298" height="168" rx="6"/>
-        <path class="ink" d="M235 340v34M165 376h140"/>
-        <rect class="dimfill" x="100" y="169" width="64" height="7" rx="3.5"/>
-        <rect class="row-hl" x="96" y="232" width="278" height="36" rx="8"/>
-        <g transform="translate(122 212) scale(.5)"><path class="file-glyph dg" d="M-14 -18H6L14 -10V18H-14Z"/></g>
-        <g transform="translate(122 250) scale(.5)"><path class="file-glyph" d="M-14 -18H6L14 -10V18H-14Z"/><path class="ink" d="M6 -18V-10H14"/></g>
-        <g transform="translate(122 288) scale(.5)"><path class="file-glyph dg" d="M-14 -18H6L14 -10V18H-14Z"/></g>
-        <rect class="dimfill" x="146" y="208" width="110" height="7" rx="3.5"/>
-        <rect class="inkfill" x="146" y="246.5" width="150" height="7" rx="3.5"/>
-        <rect class="dimfill" x="146" y="284" width="90" height="7" rx="3.5"/>
+        <rect class="dev shadow" x="24" y="250" width="584" height="372" rx="20"/>
+        <path class="dev" d="M286 622H346L354 668H278Z"/><rect class="dev" x="206" y="668" width="220" height="14" rx="7"/>
+        <rect class="scr" x="42" y="268" width="548" height="336" rx="10"/>
+        <g clip-path="url(#pc-clip)">
+          <rect class="side-bg" x="42" y="304" width="128" height="300"/><rect class="side-bg" x="42" y="268" width="548" height="36"/>
+          <circle class="dot" cx="62" cy="286" r="5"/><circle class="dot" cx="79" cy="286" r="5"/><circle class="dot" cx="96" cy="286" r="5"/>
+          <text class="p-text" x="120" y="291">Trip to the north</text>
+          <rect class="side-hl" x="48" y="352" width="116" height="34" rx="8"/>
+          <use href="#i-folder" x="56" y="326" width="20" height="20"/><text class="p-sub" x="84" y="341">Documents</text>
+          <use href="#i-folder" x="56" y="359" width="20" height="20"/><text class="p-text" x="84" y="374">Photos</text>
+          <use href="#i-folder" x="56" y="392" width="20" height="20"/><text class="p-sub" x="84" y="407">Projects</text>
+          <text class="p-sub" x="196" y="332">Name</text><text class="p-sub" x="508" y="332" text-anchor="end">Size</text>
+          <text class="p-text" x="196" y="378">Camp at dusk.jpg</text><text class="p-sub" x="508" y="378" text-anchor="end">57.1 KB</text><image href="assets/pics/camp-360.webp" x="520" y="353.5" width="56" height="37" preserveAspectRatio="xMidYMid slice"/>
+          <text class="p-text" x="196" y="436">Lake at noon.jpg</text><text class="p-sub" x="508" y="436" text-anchor="end">50.6 KB</text><image href="assets/pics/lake-360.webp" x="520" y="411.5" width="56" height="37" preserveAspectRatio="xMidYMid slice"/>
+          <rect class="row-hl" x="186" y="460" width="392" height="56" rx="10"/>
+          <text class="p-text" x="196" y="494">Sunrise over the valley.jpg</text><text class="p-sub" x="508" y="494" text-anchor="end">56.9 KB</text><image href="assets/pics/sunrise-360.webp" x="520" y="469.5" width="56" height="37" preserveAspectRatio="xMidYMid slice"/>
+          <text class="p-sub" x="190" y="590">3 items</text>
+        </g>
       </g>
-      <path class="orbit-ghost" d="M122 250C150 40 800 -30 989 230"/>
-      <path class="orbit h-line" d="M122 250C150 40 800 -30 989 230"/>
+      <g class="h-linegrp">
+        <path class="orbit glow2 h-line" d="M548 488C590 300 520 40 700 40C860 40 952 170 965 350"/>
+        <path class="orbit glow1 h-line" d="M548 488C590 300 520 40 700 40C860 40 952 170 965 350"/>
+        <path class="orbit core h-line" d="M548 488C590 300 520 40 700 40C860 40 952 170 965 350"/>
+      </g>
+      <path class="orbit-ghost" d="M548 488C590 300 520 40 700 40C860 40 952 170 965 350"/>
       <g>
-        <rect class="ink ink-fill" x="900" y="44" width="178" height="372" rx="32"/>
+        <rect class="dev shadow" x="800" y="14" width="330" height="672" rx="46"/>
         <g clip-path="url(#phone-clip)">
-          <image href="assets/shots/phone-05-explorer.webp" x="910" y="54" width="158" height="352" preserveAspectRatio="xMidYMid slice"/>
-          <g class="h-open" data-c="989 230"><image href="assets/shots/phone-07-preview-image.webp" x="910" y="54" width="158" height="352" preserveAspectRatio="xMidYMid slice"/></g>
+          <image href="assets/shots/phone-05-explorer.webp" x="815" y="29" width="300" height="642" preserveAspectRatio="xMidYMid slice"/>
+          <g class="h-open" data-c="965 350"><image href="assets/shots/phone-07-preview-image.webp" x="815" y="29" width="300" height="642" preserveAspectRatio="xMidYMid slice"/></g>
         </g>
-        <rect class="dimfill" x="965" y="47" width="48" height="5" rx="2.5"/>
+        <rect class="h-glow" x="800" y="14" width="330" height="672" rx="46"/>
+        
       </g>
-      <g class="h-flyer" data-s="1" opacity="0" transform="translate(122 250) scale(.5)"><path class="file-glyph" d="M-14 -18H6L14 -10V18H-14Z"/><path class="ink" d="M6 -18V-10H14"/></g>
+      <circle class="h-ring" cx="965" cy="350" r="20"/><circle class="h-ring" cx="965" cy="350" r="20"/>
+      <g class="h-flyer" data-s="1" opacity="0" transform="translate(548 488) scale(1)"><path class="file-glyph" d="M-14 -18H6L14 -10V18H-14Z"/><path class="ink" d="M6 -18V-10H14M-8 11l5-6 3.5 3.5 2.5-2.5 5 5"/></g>
     </svg>
-    <svg class="m" viewBox="0 0 360 500" width="360" height="500" aria-hidden="true" focusable="false">
-      <defs><clipPath id="phone-clip-m"><rect x="205" y="209" width="122" height="274" rx="18"/></clipPath></defs>
+    <svg class="m" viewBox="0 0 360 720" width="360" height="720" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id="phone-clip-m"><rect x="108" y="208" width="232" height="492" rx="28"/></clipPath>
+        <clipPath id="pc-clip-m"><rect x="16" y="16" width="234" height="124" rx="8"/></clipPath>
+      </defs>
       <g>
-        <rect class="ink ink-fill" x="16" y="24" width="200" height="124" rx="12"/>
-        <rect class="screen-bg" x="26" y="34" width="180" height="104" rx="5"/>
-        <path class="ink" d="M116 148v22M76 170h80"/>
-        <rect class="dimfill" x="36" y="42" width="40" height="5" rx="2.5"/>
-        <rect class="row-hl" x="32" y="74" width="168" height="24" rx="6"/>
-        <g transform="translate(48 60) scale(.35)"><path class="file-glyph dg" d="M-14 -18H6L14 -10V18H-14Z"/></g>
-        <g transform="translate(48 86) scale(.35)"><path class="file-glyph" d="M-14 -18H6L14 -10V18H-14Z"/><path class="ink" d="M6 -18V-10H14"/></g>
-        <g transform="translate(48 112) scale(.35)"><path class="file-glyph dg" d="M-14 -18H6L14 -10V18H-14Z"/></g>
-        <rect class="dimfill" x="64" y="57" width="70" height="5" rx="2.5"/><rect class="inkfill" x="64" y="83.5" width="96" height="5" rx="2.5"/><rect class="dimfill" x="64" y="109.5" width="56" height="5" rx="2.5"/>
+        <rect class="dev shadow" x="8" y="8" width="250" height="140" rx="14"/>
+        <path class="dev" d="M124 148H142L146 172H120Z"/><rect class="dev" x="98" y="172" width="70" height="8" rx="4"/>
+        <rect class="scr" x="16" y="16" width="234" height="124" rx="8"/>
+        <g clip-path="url(#pc-clip-m)">
+          <rect class="side-bg" x="16" y="16" width="234" height="18"/>
+          <circle class="dot" cx="28" cy="25" r="3.5"/><circle class="dot" cx="40" cy="25" r="3.5"/><text class="p-text m-t" x="54" y="29">Trip to the north</text>
+          <rect class="dimfill" x="30" y="52" width="100" height="6" rx="3"/><image href="assets/pics/camp-360.webp" x="204" y="43" width="36" height="24" preserveAspectRatio="xMidYMid slice"/>
+          <rect class="dimfill" x="30" y="84" width="84" height="6" rx="3"/><image href="assets/pics/lake-360.webp" x="204" y="75" width="36" height="24" preserveAspectRatio="xMidYMid slice"/>
+          <rect class="row-hl" x="20" y="104" width="226" height="30" rx="7"/>
+          <rect class="inkfill" x="30" y="116" width="130" height="6" rx="3"/><image href="assets/pics/sunrise-360.webp" x="204" y="107" width="36" height="24" preserveAspectRatio="xMidYMid slice"/>
+        </g>
       </g>
-      <path class="orbit-ghost" d="M48 86C70 -30 350 -10 266 346"/>
-      <path class="orbit h-line" d="M48 86C70 -30 350 -10 266 346"/>
+      <g class="h-linegrp">
+        <path class="orbit glow2 h-line" d="M222 119C330 10 390 150 224 454"/>
+        <path class="orbit glow1 h-line" d="M222 119C330 10 390 150 224 454"/>
+        <path class="orbit core h-line" d="M222 119C330 10 390 150 224 454"/>
+      </g>
+      <path class="orbit-ghost" d="M222 119C330 10 390 150 224 454"/>
       <g>
-        <rect class="ink ink-fill" x="196" y="200" width="140" height="292" rx="26"/>
+        <rect class="dev shadow" x="96" y="196" width="256" height="516" rx="40"/>
         <g clip-path="url(#phone-clip-m)">
-          <image href="assets/shots/phone-05-explorer.webp" x="205" y="209" width="122" height="274" preserveAspectRatio="xMidYMid slice"/>
-          <g class="h-open" data-c="266 346"><image href="assets/shots/phone-07-preview-image.webp" x="205" y="209" width="122" height="274" preserveAspectRatio="xMidYMid slice"/></g>
+          <image href="assets/shots/phone-05-explorer.webp" x="108" y="208" width="232" height="492" preserveAspectRatio="xMidYMid slice"/>
+          <g class="h-open" data-c="224 454"><image href="assets/shots/phone-07-preview-image.webp" x="108" y="208" width="232" height="492" preserveAspectRatio="xMidYMid slice"/></g>
         </g>
-        <rect class="dimfill" x="248" y="203" width="36" height="4" rx="2"/>
+        <rect class="h-glow" x="96" y="196" width="256" height="516" rx="40"/>
+        
       </g>
-      <g class="h-flyer" data-s=".7" opacity="0" transform="translate(48 86) scale(.35)"><path class="file-glyph" d="M-14 -18H6L14 -10V18H-14Z"/><path class="ink" d="M6 -18V-10H14"/></g>
+      <circle class="h-ring" cx="224" cy="454" r="14"/><circle class="h-ring" cx="224" cy="454" r="14"/>
+      <g class="h-flyer" data-s=".62" opacity="0" transform="translate(222 119) scale(.62)"><path class="file-glyph" d="M-14 -18H6L14 -10V18H-14Z"/><path class="ink" d="M6 -18V-10H14M-8 11l5-6 3.5 3.5 2.5-2.5 5 5"/></g>
     </svg>
-    <figcaption>A file on the PC opens as a preview on the phone. The PC is a drawing. The phone screen is a real screenshot of the web app in a phone-sized browser window, with sample files.</figcaption>
+    <figcaption>A file on the PC opens as a preview on the phone. The PC is a drawing that uses the same sample pictures as the demo. The phone screen is a real screenshot of the web app in a phone-sized browser window, with sample files.</figcaption>
   </figure>
 </div></section>
 
 <section class="band" id="demo"><div class="wrap">
   <div class="sec-head"><h2>Try the explorer, right here</h2><p class="lead">A working copy of the file explorer. Open the sample folders, sort, switch views, and preview a picture or a PDF.</p></div>
   <div class="demo-wrap">
-    <p class="demo-note"><span class="pill">Demo</span><span>Sample files only. It runs in your browser and connects to nothing. The two previews are real screenshots of the app's Preview window.</span></p>
+    <p class="demo-note"><span class="pill">Demo</span><span>Sample files only. It runs in your browser and connects to nothing. The sample pictures are made-up images, and the PDF preview is a real screenshot of the app.</span></p>
+    <p class="demo-hint" id="demo-hint"><svg aria-hidden="true" focusable="false"><use href="#i-image"/></svg>Click a picture</p>
     <div class="demo" id="demo-box">
-      <div class="demo-fallback"><img src="assets/shots/desktop-05-explorer.webp" width="1600" height="1000" loading="lazy" alt="Screenshot of the explorer in the web app listing three shared folders: Documents, Photos and Projects. The interactive demo needs JavaScript."></div>
+      <div class="demo-fallback"><img src="assets/shots/desktop-09-icons.webp" width="1600" height="1000" loading="lazy" alt="Screenshot of the explorer in the web app showing the folder Trip to the north in icon view, with three pictures: Camp at dusk, Lake at noon and Sunrise over the valley. The interactive demo needs JavaScript."></div>
       <div class="demo-app" id="demo-app" role="group" aria-label="Demo file explorer with sample files"></div>
     </div>
     <div class="sim" aria-labelledby="simh">
@@ -134,36 +163,45 @@
   </div>
 </div></section>
 
-<section id="travel"><div class="wrap travel">
+<section id="shot" class="framed" aria-labelledby="shot-h"><div class="wrap">
+  <h2 class="vh" id="shot-h">The web app</h2>
+  <figure class="browser">
+    <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span class="url">Web app, sample files</span></div>
+    <img src="assets/shots/desktop-07-preview-image.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="The web app in a desktop browser. A picture from the PC, Sunrise over the valley.jpg, is open in the Preview window over the file explorer: a pale sun above dark green hills, with Download original and zoom buttons above it.">
+    <figcaption>A picture from the PC open in the web app's Preview window. Sample files.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" id="travel"><div class="wrap travel">
   <div class="sec-head"><h2>How a file travels</h2><p class="lead">Your PC and your browser both connect out to the relay. When you open a file, the PC streams it through the relay to your browser.</p></div>
   <figure class="travel-fig" id="travel-fig">
-    <svg class="h" viewBox="0 0 1000 262" role="img" aria-labelledby="dt dd" focusable="false"><title id="dt">How a file travels</title><desc id="dd">Your PC sends a file over HTTPS to the relay, which passes it over HTTPS to your browser.</desc>
-      <path class="orbit-ghost" d="M196 106C268 24 352 24 424 106M576 106C648 24 732 24 804 106"/>
-      <g class="t-node n1"><circle class="plate" cx="120" cy="120" r="66"/><use href="#i-pc" x="72" y="72" width="96" height="96"/><text class="t-text" x="120" y="226" text-anchor="middle">Your PC</text><text class="t-sub" x="120" y="248" text-anchor="middle">approved folders</text></g>
-      <g class="t-node n2"><circle class="plate solid" cx="500" cy="120" r="66"/><use class="inv" href="#i-relay" x="452" y="72" width="96" height="96"/><text class="t-text" x="500" y="226" text-anchor="middle">Relay</text><text class="t-sub" x="500" y="248" text-anchor="middle">passes data through</text></g>
-      <g class="t-node n3"><circle class="plate" cx="880" cy="120" r="66"/><use href="#i-browser" x="832" y="72" width="96" height="96"/><text class="t-text" x="880" y="226" text-anchor="middle">Your browser</text><text class="t-sub" x="880" y="248" text-anchor="middle">phone or computer</text></g>
-      <path class="t-leg l1" id="tl1" pathLength="1" d="M196 106C268 24 352 24 424 106"/><path class="t-chev l1c" d="M421.9 92.1L424 106L410.2 103.2"/>
-      <path class="t-leg l2" id="tl2" pathLength="1" d="M576 106C648 24 732 24 804 106"/><path class="t-chev l2c" d="M801.9 92.1L804 106L790.2 103.2"/>
-      <g class="t-tag t1"><use href="#i-lock" x="270" y="8" width="18" height="18"/><text class="t-tag" x="294" y="22">HTTPS</text></g>
-      <g class="t-tag t2"><use href="#i-lock" x="650" y="8" width="18" height="18"/><text class="t-tag" x="674" y="22">HTTPS</text></g>
-      <g class="t-pkt-g" id="pkt-h"><path class="t-pkt" d="M-7 -9H3L7 -5V9H-7Z"/></g>
+    <svg class="h" viewBox="0 -24 1000 340" role="img" aria-labelledby="dt dd" focusable="false"><title id="dt">How a file travels</title><desc id="dd">Your PC sends a file over HTTPS to the relay, which passes it over HTTPS to your browser.</desc>
+      <path class="orbit-ghost" d="M235 100C285 4 340 4 390 100M610 100C660 4 715 4 765 100"/>
+      <g class="t-node n1"><circle class="plate" cx="125" cy="112" r="96"/><use href="#i-pc" x="57" y="44" width="136" height="136"/><text class="t-text" x="125" y="262" text-anchor="middle">Your PC</text><text class="t-sub" x="125" y="296" text-anchor="middle">approved folders</text></g>
+      <g class="t-node n2"><circle class="plate solid" cx="500" cy="112" r="96"/><use class="inv" href="#i-relay" x="432" y="44" width="136" height="136"/><text class="t-text" x="500" y="262" text-anchor="middle">Relay</text><text class="t-sub" x="500" y="296" text-anchor="middle">passes data through</text></g>
+      <g class="t-node n3"><circle class="plate" cx="875" cy="112" r="96"/><use href="#i-browser" x="807" y="44" width="136" height="136"/><text class="t-text" x="875" y="262" text-anchor="middle">Your browser</text><text class="t-sub" x="875" y="296" text-anchor="middle">phone or computer</text></g>
+      <path class="t-leg l1" id="tl1" pathLength="1" d="M235 100C285 4 340 4 390 100"/><path class="t-chev l1c" d="M392.1 84.1L390 100L375.8 92.6"/>
+      <path class="t-leg l2" id="tl2" pathLength="1" d="M610 100C660 4 715 4 765 100"/><path class="t-chev l2c" d="M767.1 84.1L765 100L750.8 92.6"/>
+      <g class="t-tag t1"><use href="#i-lock" x="268" y="-20" width="20" height="20"/><text class="t-tag" x="294" y="-3">HTTPS</text></g>
+      <g class="t-tag t2"><use href="#i-lock" x="643" y="-20" width="20" height="20"/><text class="t-tag" x="669" y="-3">HTTPS</text></g>
+      <g class="t-pkt-g" id="pkt-h"><path class="t-pkt" d="M-10 -13H4L10 -7V13H-10Z"/></g>
     </svg>
-    <svg class="v" viewBox="0 0 360 640" role="img" aria-labelledby="dt2 dd2" focusable="false"><title id="dt2">How a file travels</title><desc id="dd2">Your PC sends a file over HTTPS to the relay, which passes it over HTTPS to your browser.</desc>
-      <path class="orbit-ghost" d="M70 124C156 164 156 226 70 266M70 374C156 414 156 476 70 516"/>
-      <g class="t-node n1"><circle class="plate" cx="70" cy="70" r="54"/><use href="#i-pc" x="30" y="30" width="80" height="80"/><text class="t-text" x="146" y="64">Your PC</text><text class="t-sub" x="146" y="88">approved folders</text></g>
-      <g class="t-node n2"><circle class="plate solid" cx="70" cy="320" r="54"/><use class="inv" href="#i-relay" x="30" y="280" width="80" height="80"/><text class="t-text" x="146" y="314">Relay</text><text class="t-sub" x="146" y="338">passes data through</text></g>
-      <g class="t-node n3"><circle class="plate" cx="70" cy="570" r="54"/><use href="#i-browser" x="30" y="530" width="80" height="80"/><text class="t-text" x="146" y="564">Your browser</text><text class="t-sub" x="146" y="588">phone or computer</text></g>
-      <path class="t-leg l1" id="vl1" pathLength="1" d="M70 124C156 164 156 226 70 266"/><path class="t-chev l1c" d="M83.8 268.3L70 266L76.9 253.8"/>
-      <path class="t-leg l2" id="vl2" pathLength="1" d="M70 374C156 414 156 476 70 516"/><path class="t-chev l2c" d="M83.8 518.3L70 516L76.9 503.8"/>
-      <g class="t-tag t1"><use href="#i-lock" x="170" y="184" width="18" height="18"/><text class="t-tag" x="194" y="198">HTTPS</text></g>
-      <g class="t-tag t2"><use href="#i-lock" x="170" y="434" width="18" height="18"/><text class="t-tag" x="194" y="448">HTTPS</text></g>
-      <g class="t-pkt-g" id="pkt-v"><path class="t-pkt" d="M-7 -9H3L7 -5V9H-7Z"/></g>
+    <svg class="v" viewBox="0 0 360 832" role="img" aria-labelledby="dt2 dd2" focusable="false"><title id="dt2">How a file travels</title><desc id="dd2">Your PC sends a file over HTTPS to the relay, which passes it over HTTPS to your browser.</desc>
+      <path class="orbit-ghost" d="M88 188C168 236 168 276 88 324M88 508C168 556 168 596 88 644"/>
+      <g class="t-node n1"><circle class="plate" cx="88" cy="96" r="80"/><use href="#i-pc" x="32" y="40" width="112" height="112"/><text class="t-text" x="184" y="92">Your PC</text><text class="t-sub" x="184" y="122">approved folders</text></g>
+      <g class="t-node n2"><circle class="plate solid" cx="88" cy="416" r="80"/><use class="inv" href="#i-relay" x="32" y="360" width="112" height="112"/><text class="t-text" x="184" y="412">Relay</text><text class="t-sub" x="184" y="442">passes data through</text></g>
+      <g class="t-node n3"><circle class="plate" cx="88" cy="736" r="80"/><use href="#i-browser" x="32" y="680" width="112" height="112"/><text class="t-text" x="184" y="732">Your browser</text><text class="t-sub" x="184" y="762">phone or computer</text></g>
+      <path class="t-leg l1" id="vl1" pathLength="1" d="M88 188C168 236 168 276 88 324"/><path class="t-chev l1c" d="M103.9 325.4L88 324L94.8 309.5"/>
+      <path class="t-leg l2" id="vl2" pathLength="1" d="M88 508C168 556 168 596 88 644"/><path class="t-chev l2c" d="M103.9 645.4L88 644L94.8 629.5"/>
+      <g class="t-tag t1"><use href="#i-lock" x="178" y="238" width="20" height="20"/><text class="t-tag" x="204" y="254">HTTPS</text></g>
+      <g class="t-tag t2"><use href="#i-lock" x="178" y="558" width="20" height="20"/><text class="t-tag" x="204" y="574">HTTPS</text></g>
+      <g class="t-pkt-g" id="pkt-v"><path class="t-pkt" d="M-10 -13H4L10 -7V13H-10Z"/></g>
     </svg>
   </figure>
   <p class="plain"><strong>In plain words:</strong> every leg is encrypted with HTTPS, and the relay passes your file along without keeping it. Because the relay ends each encrypted connection to do that, this is not end-to-end encryption, and the app says so on screen.</p>
 </div></section>
 
-<section class="band" id="trust"><div class="wrap">
+<section id="trust"><div class="wrap">
   <div class="sec-head"><h2>What we can and can't see</h2><p class="lead">Built to keep you in control, and honest about what passes through our relay.</p></div>
   <div class="sees">
     <div class="a"><h3>What stays with you</h3><ul>
@@ -181,7 +219,7 @@
   <p class="sees-foot"><a href="security">Read the full list</a>, including what the app does not do.</p>
 </div></section>
 
-<section id="plans"><div class="wrap">
+<section class="band" id="plans"><div class="wrap">
   <div class="sec-head"><h2>Free for one PC. More when you need it.</h2><p class="lead">Prices in US dollars with the Pakistani rupee amount beside them (you pay in rupees), as one-time passes that do not renew by themselves. Paid plans and the free limits start on the date announced on the <a href="services">Services page</a>; until then everything is free.</p></div>
   <table class="price-table" role="table">
     <caption class="vh">MyOrbitDrive plans and prices</caption>
@@ -195,7 +233,7 @@
   <p class="price-actions"><a class="btn ghost" href="services">See all services and plan details</a></p>
 </div></section>
 
-<section class="band" id="faq"><div class="wrap">
+<section id="faq"><div class="wrap">
   <div class="sec-head"><h2>Questions</h2></div>
   <div class="faq">
   <details><summary>Does my PC need to be on?</summary><p>Yes. It must be on, awake, online and running the app. When it is not, the web app shows it as offline.</p></details>

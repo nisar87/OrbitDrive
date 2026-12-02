@@ -210,15 +210,33 @@ test('demo explorer: click folders, sort, switch views, preview a picture and a 
   await expect(page.locator('#demo')).toContainText('Sample files only');
   await expect(page.locator('#demo .pill').first()).toHaveText('Demo');
   const demo = page.locator('#demo-app');
+  // it opens inside the folder of pictures, in icon view with thumbnails, and says what to do
+  await expect(page.locator('#demo-hint')).toHaveText('Click a picture');
+  await expect(demo.locator('.crumbs button[aria-current=true]')).toHaveText('Trip to the north');
+  await expect(demo.getByRole('button', { name: 'Icon view' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(demo.locator('.d-tile')).toHaveCount(3); await expect(demo.locator('.d-tile .thumb')).toHaveCount(3);
   await expect(demo.locator('.d-status')).toHaveText('3 items');
-  // folders open, breadcrumbs follow, Up goes back
+  // one click opens a preview, and the first-seen pictures all have a real one
+  for (const [name, key] of [['Camp at dusk.jpg', 'camp'], ['Lake at noon.jpg', 'lake'], ['Sunrise over the valley.jpg', 'sunrise']]) {
+    await demo.locator('.d-tile', { hasText: name }).click();
+    await expect(demo.locator('.d-prev')).toBeVisible();
+    await expect(demo.locator('.d-prev img')).toHaveAttribute('src', `assets/pics/${key}-1000.webp`);
+    await expect.poll(() => demo.locator('.d-prev img').evaluate((i) => i.complete && i.naturalWidth > 0), { message: 'the preview picture loads' }).toBe(true);
+    await page.keyboard.press('Escape'); await expect(demo.locator('.d-prev')).toBeHidden();
+    await expect(demo.locator('.d-tile', { hasText: name })).toBeFocused();
+  }
+  // Up twice reaches the shared folders; folders open, breadcrumbs follow, Up goes back
+  await demo.getByRole('button', { name: 'Up one folder' }).click(); await demo.getByRole('button', { name: 'Up one folder' }).click();
+  await expect(demo.locator('.d-status')).toHaveText('3 items');
   await demo.getByRole('button', { name: 'Documents' }).last().click();
   await expect(demo.locator('.crumbs')).toContainText('Documents');
   await expect(demo.locator('.d-status')).toHaveText('3 items');
   await demo.getByRole('button', { name: 'Up one folder' }).click();
   await expect(demo.locator('.crumbs button[aria-current=true]')).toHaveText('Demo PC');
+  await expect(demo.locator('.d-status')).toHaveText('3 items');
   // sorting: Photos folder, by name then reversed
   await demo.getByRole('button', { name: 'Photos' }).first().click(); await demo.getByRole('button', { name: 'Trip to the north' }).first().click();
+  await demo.getByRole('button', { name: 'List view' }).click();
   const names = () => demo.locator('.d-name span').allTextContents();
   expect(await names()).toEqual(['Camp at dusk.jpg', 'Lake at noon.jpg', 'Sunrise over the valley.jpg']);
   await demo.getByRole('button', { name: 'Name' }).first().click();
@@ -230,13 +248,6 @@ test('demo explorer: click folders, sort, switch views, preview a picture and a 
   // icon view
   await demo.getByRole('button', { name: 'Icon view' }).click();
   await expect(demo.locator('.d-tile')).toHaveCount(3); await expect(demo.getByRole('button', { name: 'Icon view' })).toHaveAttribute('aria-pressed', 'true');
-  // picture preview: the real screenshot, Escape closes and focus returns
-  await demo.locator('.d-tile', { hasText: 'Sunrise' }).click();
-  await expect(demo.locator('.d-prev')).toBeVisible();
-  await expect(demo.locator('.d-prev img')).toHaveAttribute('src', 'assets/shots/desktop-07-preview-image.webp');
-  await expect.poll(() => demo.locator('.d-prev img').evaluate((i) => i.complete && i.naturalWidth > 0), { message: 'the preview picture loads' }).toBe(true);   // wait for the load; a one-off read raced it on slow runners
-  await page.keyboard.press('Escape'); await expect(demo.locator('.d-prev')).toBeHidden();
-  await expect(demo.locator('.d-tile', { hasText: 'Sunrise' })).toBeFocused();
   // PDF preview
   await demo.getByRole('button', { name: 'Up one folder' }).click(); await demo.getByRole('button', { name: 'Up one folder' }).click();
   await demo.getByRole('button', { name: 'Documents' }).last().click(); await demo.getByRole('button', { name: 'Invoices' }).last().click();
@@ -251,7 +262,14 @@ test('demo explorer: click folders, sort, switch views, preview a picture and a 
 
 test('demo and pairing simulation work with the keyboard alone', async ({ page }) => {
   await page.goto('/');
-  const first = page.locator('#demo-app .d-name').first(); await first.focus(); await page.keyboard.press('Enter');
+  // a picture opens from the keyboard and Escape brings focus back to it
+  const tile = page.locator('#demo-app .d-tile').first(); await tile.focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('#demo-app .d-prev')).toBeVisible(); await page.keyboard.press('Escape');
+  await expect(page.locator('#demo-app .d-prev')).toBeHidden(); await expect(tile).toBeFocused();
+  // so does a folder
+  const root = page.locator('#demo-app .crumbs button').first(); await root.focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('#demo-app .crumbs button[aria-current=true]')).toHaveText('Demo PC');
+  const first = page.locator('#demo-app .d-tile, #demo-app .d-name').first(); await first.focus(); await page.keyboard.press('Enter');
   await expect(page.locator('#demo-app .crumbs')).toContainText('Documents');
   await page.getByRole('button', { name: 'Approve on the PC (demo)' }).isDisabled();
   await page.getByRole('button', { name: 'Show a demo code' }).focus(); await page.keyboard.press('Enter');
@@ -262,7 +280,7 @@ test('demo and pairing simulation work with the keyboard alone', async ({ page }
 
 test('the home page has only the planned sections, and the moved content lives on its own pages', async ({ page }) => {
   await page.goto('/');
-  expect(await page.locator('main > section').evaluateAll((s) => s.map((x) => x.id || x.className))).toEqual(['top', 'demo', 'travel', 'trust', 'plans', 'faq', 'get-started']);
+  expect(await page.locator('main > section').evaluateAll((s) => s.map((x) => x.id || x.className))).toEqual(['top', 'demo', 'shot', 'travel', 'trust', 'plans', 'faq', 'get-started']);
   expect(await page.locator('main h1').count()).toBe(1);
   const levels = await page.locator('main h1, main h2, main h3').evaluateAll((h) => h.map((x) => +x.tagName[1]));
   for (let i = 1; i < levels.length; i++) expect(levels[i] - levels[i - 1], `heading order at ${i}`).toBeLessThanOrEqual(1);
@@ -278,4 +296,71 @@ test('sitemap lists every page and the fonts are self-hosted', async ({ request,
   await page.goto('/'); await page.waitForTimeout(800);
   expect(fonts.length).toBeGreaterThanOrEqual(2); expect(new Set(fonts)).toEqual(new Set(['127.0.0.1']));
   expect(await page.evaluate(() => document.fonts.check('600 20px "Bricolage Grotesque"') && document.fonts.check('400 16px "Instrument Sans"'))).toBe(true);
+});
+
+test('bolder hero: the phone is large and readable, the PC shows a file list with pictures, the landing is drawn', async ({ page }) => {
+  await page.goto('/');
+  const vw = page.viewportSize().width;
+  const svg = page.locator(vw > 760 ? '.stage .d' : '.stage .m');
+  const phone = await svg.locator('image[href*="phone-05"]').boundingBox();
+  // The previous hero showed the phone screen about 150 px wide on desktop and about 118 px on a phone.
+  expect(phone.width).toBeGreaterThanOrEqual(vw > 760 ? 280 : 215);
+  expect(phone.height).toBeGreaterThanOrEqual(vw > 760 ? 600 : 450);
+  expect(await svg.locator('.scr').count()).toBe(1);
+  expect(await svg.locator('image[href*="assets/pics/"]').count()).toBe(3);
+  if (vw > 760) await expect(svg.locator('text', { hasText: 'Sunrise over the valley.jpg' })).toHaveCount(1);
+  // orbit line is thick and glows (three layers); two rings and an edge light mark the landing
+  expect(await svg.locator('.h-line').count()).toBe(3);
+  expect(await svg.locator('.orbit.core').evaluate((e) => parseFloat(getComputedStyle(e).strokeWidth))).toBeGreaterThanOrEqual(6);
+  expect(await svg.locator('.h-ring').count()).toBe(2); expect(await svg.locator('.h-glow').count()).toBe(1);
+  // the file icon is larger than before at its biggest (it used to peak at 1.5x of a 28 px glyph)
+  let peak = 0; const t0 = Date.now();
+  while (Date.now() - t0 < 6500) { peak = Math.max(peak, (await svg.locator('.h-flyer').boundingBox())?.width ?? 0); await page.waitForTimeout(120); }
+  expect(peak).toBeGreaterThan(vw > 760 ? 55 : 35);
+});
+
+test('the landing moment: rings and the phone edge light up when the file arrives, then fade', async ({ page }) => {
+  await page.goto('/');
+  const svg = page.locator(page.viewportSize().width > 760 ? '.stage .d' : '.stage .m');
+  const ringOpacity = () => svg.locator('.h-ring').first().evaluate((e) => parseFloat(e.style.opacity || '0'));
+  let seen = 0; const t0 = Date.now();
+  while (Date.now() - t0 < 9000) { seen = Math.max(seen, await ringOpacity()); await page.waitForTimeout(60); }
+  expect(seen).toBeGreaterThan(0.3);
+});
+
+test('framed screenshot: a real shipped desktop screenshot in a window frame, sized, lazy, with alt text and a one-line caption', async ({ page }) => {
+  await page.goto('/');
+  const fig = page.locator('#shot figure.browser');
+  await expect(fig).toHaveCount(1);
+  const img = fig.locator('img');
+  await expect(img).toHaveAttribute('src', /^assets\/shots\/desktop-\d+-[a-z-]+\.webp$/);
+  await expect(img).toHaveAttribute('width', '1600'); await expect(img).toHaveAttribute('height', '1000'); await expect(img).toHaveAttribute('loading', 'lazy');
+  expect(((await img.getAttribute('alt')) || '').length).toBeGreaterThan(40);
+  await expect(fig.locator('figcaption')).toHaveCount(1);
+  expect((await fig.locator('figcaption').innerText()).trim().split('\n').length).toBe(1);
+  // it sits between the demo and "How a file travels"
+  const ids = await page.locator('main > section').evaluateAll((s) => s.map((x) => x.id));
+  expect(ids.indexOf('shot')).toBe(ids.indexOf('demo') + 1); expect(ids.indexOf('travel')).toBe(ids.indexOf('shot') + 1);
+  // no layout shift: the box has its final height before the picture loads
+  await fig.scrollIntoViewIfNeeded();
+  await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+  const box = await img.boundingBox(); expect(Math.abs(box.height / box.width - 0.625)).toBeLessThan(0.01);
+});
+
+test('the diagram of how a file travels is about half as large again as before', async ({ page }) => {
+  await page.goto('/');
+  const vw = page.viewportSize().width;
+  const fig = page.locator('#travel-fig'); await fig.scrollIntoViewIfNeeded();
+  const plate = await fig.locator(vw > 980 ? '.h .plate' : '.v .plate').first().boundingBox();
+  // Before: a node was about 139 px across on desktop (1000-unit drawing at full width) and about 113 px on a phone.
+  expect(plate.width).toBeGreaterThanOrEqual(vw > 980 ? 195 : 140);
+  const f = await fig.boundingBox(); expect(f.height).toBeGreaterThanOrEqual(vw > 980 ? 400 : 780);
+});
+
+test('page rhythm: section backgrounds alternate between the page colour and the band colour', async ({ page }) => {
+  await page.goto('/');
+  const bg = await page.locator('main > section').evaluateAll((s) => s.map((x) => [x.id, getComputedStyle(x).backgroundColor]));
+  const body = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const seq = bg.filter(([id]) => id !== 'get-started').map(([, c]) => c === body || c === 'rgba(0, 0, 0, 0)' ? 'page' : 'band');
+  expect(seq).toEqual(['page', 'band', 'page', 'band', 'page', 'band', 'page']);
 });

@@ -71,24 +71,29 @@ tabs.forEach((t, i) => {
   if (!stage || reduce) return;
   const T = 9.6;
   const parts = [...stage.querySelectorAll('svg')].map((svg) => {
-    const path = svg.querySelector('.h-line'), fly = svg.querySelector('.h-flyer'), open = svg.querySelector('.h-open');
-    return { path, fly, open, len: path.getTotalLength(), unit: parseFloat(fly.dataset.s), c: open.dataset.c };
+    const paths = [...svg.querySelectorAll('.h-line')], grp = svg.querySelector('.h-linegrp'), fly = svg.querySelector('.h-flyer'), open = svg.querySelector('.h-open');
+    return { path: paths[paths.length - 1], paths, grp, fly, open, len: paths[0].getTotalLength(), unit: parseFloat(fly.dataset.s), c: open.dataset.c, rings: [...svg.querySelectorAll('.h-ring')], glow: svg.querySelector('.h-glow'), ring0: parseFloat(svg.querySelector('.h-ring').getAttribute('r')) };
   });
   const frame = (time) => {
     const t = time % T;
     const p = clamp((t - 1) / 4.2), e = ease(p);
     const landing = smooth((t - 5.2) / 0.6), closing = smooth((t - 8.6) / 0.7);
-    const o = smooth((t - 5.7) / 0.7) * (1 - closing);
-    for (const { path, fly, open, len, unit, c } of parts) {
+    const o = smooth((t - 5.35) / 0.55) * (1 - closing);
+    for (const { path, paths, grp, fly, open, len, unit, c, rings, glow, ring0 } of parts) {
       const a = path.getPointAtLength(len * e), b = path.getPointAtLength(Math.min(len, len * e + 2));
       const angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-      const scale = (0.5 + 1.0 * smooth(p / 0.12) - 0.9 * smooth((p - 0.88) / 0.12)) * (1 - 0.5 * landing) * unit;
+      const scale = (1 + 1.5 * smooth(p / 0.12) - 1.7 * smooth((p - 0.88) / 0.12)) * (1 - 0.6 * landing) * unit;
       fly.setAttribute('transform', `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${(angle * 0.18).toFixed(1)}) scale(${scale.toFixed(3)})`);
       fly.style.opacity = t < 1 ? 0 : (smooth((t - 1) / 0.3) * (1 - landing)).toFixed(3);
-      path.setAttribute('stroke-dasharray', `${(len * e).toFixed(1)} ${len.toFixed(1)}`);
-      path.style.opacity = (p > 0.004 ? 1 - closing : 0).toFixed(3);
+      const dash = `${(len * e).toFixed(1)} ${len.toFixed(1)}`;
+      for (const q of paths) q.setAttribute('stroke-dasharray', dash);
+      grp.style.opacity = (p > 0.004 ? 1 - closing : 0).toFixed(3);
       open.style.opacity = o.toFixed(3);
-      open.setAttribute('transform', `translate(${c}) scale(${(0.94 + 0.06 * o).toFixed(3)}) translate(${c.split(' ').map((n) => -n).join(' ')})`);
+      const pop = 0.9 + 0.1 * o + 0.03 * Math.sin(Math.PI * clamp((t - 5.3) / 0.9));
+      open.setAttribute('transform', `translate(${c}) scale(${pop.toFixed(3)}) translate(${c.split(' ').map((n) => -n).join(' ')})`);
+      // The landing: two rings leave the point where the file arrives and the phone's edge lights up once.
+      rings.forEach((r, i) => { const u = clamp((t - 5.2 - i * 0.28) / 1.2); r.setAttribute('r', (ring0 + ease(u) * 190 * unit).toFixed(1)); r.style.opacity = (u > 0 && u < 1 ? (1 - u) * 0.85 : 0).toFixed(3); });
+      glow.style.opacity = (smooth((t - 5.2) / 0.25) * (1 - smooth((t - 6) / 1.1)) * 0.9).toFixed(3);
     }
   };
   frame(0);
@@ -117,7 +122,7 @@ tabs.forEach((t, i) => {
   }
 })();
 
-// Demo explorer. Sample data only; nothing is fetched, stored or sent. The two previews are real screenshots shipped with the site.
+// Demo explorer. Sample data only; nothing is fetched, stored or sent. Pictures open as small web copies of the sample files; the PDF preview is a real screenshot shipped with the site.
 (function demo() {
   const root = $('demo-app');
   if (!root) return;
@@ -137,8 +142,14 @@ tabs.forEach((t, i) => {
   ];
   const TYPE = { folder: 'File folder', image: 'JPEG image', pdf: 'PDF document', text: 'Text document', sheet: 'CSV file', bin: 'BIN file' };
   const ICON = { folder: 'i-folder', image: 'i-image', pdf: 'i-pdf', text: 'i-text', sheet: 'i-sheet', bin: 'i-file' };
+  // The sample pictures are the demo files the screenshots were taken of (capture/make-demo-files.py, fixed seeds), as small web copies.
+  const PIC = {
+    'Sunrise over the valley.jpg': { key: 'sunrise', alt: 'Sample picture: a pale sun over dark green hills at sunrise' },
+    'Lake at noon.jpg': { key: 'lake', alt: 'Sample picture: a white sun in a pale blue sky over teal hills' },
+    'Camp at dusk.jpg': { key: 'camp', alt: 'Sample picture: a warm glow in a deep blue dusk sky over dark hills' },
+    'Garden in spring.jpg': { key: 'garden', alt: 'Sample picture: a pale sun in a light sky over green hills' },
+  };
   const SHOT = {
-    'Sunrise over the valley.jpg': { src: 'assets/shots/desktop-07-preview-image.webp', alt: 'The app’s Preview window showing the picture Sunrise over the valley.jpg: a pale sun over dark green hills', cap: 'A real screenshot of the app’s Preview window. Sample picture; nothing is downloaded in this demo.' },
     'Invoice 1042.pdf': { src: 'assets/shots/desktop-08-preview-pdf.webp', alt: 'The app’s Preview window showing page 1 of the sample Invoice 1042 PDF', cap: 'A real screenshot of the app’s Preview window. Sample document; nothing is downloaded in this demo.' },
   };
   const TEXT = {
@@ -149,7 +160,7 @@ tabs.forEach((t, i) => {
   const fmtSize = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : b >= 1024 ? Math.max(1, Math.round(b / 1024)) + ' KB' : b + ' B');
   const fmtDate = (ms) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-  const st = { path: [], view: 'list', key: 'name', dir: 1, filter: '', sel: null, prev: null };
+  const st = { path: [1, 0], view: 'icons', key: 'name', dir: 1, filter: '', sel: null, prev: null };
   const here = () => st.path.reduce((n, i) => n.children[i], { children: TREE });
   const crumbNames = () => { const out = []; let n = { children: TREE }; for (const i of st.path) { n = n.children[i]; out.push(n.name); } return out; };
 
@@ -187,7 +198,7 @@ tabs.forEach((t, i) => {
   function renderMain(items) {
     if (!items.length) { main.replaceChildren(h('p', { class: 'd-empty' }, st.filter ? 'No files here match your filter.' : 'This folder is empty.')); return; }
     if (st.view === 'icons') {
-      main.replaceChildren(h('div', { class: 'd-grid' }, ...items.map((i) => { const b = h('button', { type: 'button', class: 'd-tile' + (st.sel === i.name ? ' sel' : ''), 'data-fk': 'item:' + i.name, onclick: () => activate(i) }, ico(ICON[i.kind]), h('span', {}, i.name)); return b; })));
+      main.replaceChildren(h('div', { class: 'd-grid' }, ...items.map((i) => { const pic = PIC[i.name]; const b = h('button', { type: 'button', class: 'd-tile' + (pic ? ' pic' : '') + (st.sel === i.name ? ' sel' : ''), 'data-fk': 'item:' + i.name, onclick: () => activate(i) }, pic ? h('img', { class: 'thumb', src: `assets/pics/${pic.key}-360.webp`, alt: '', width: '360', height: '240' }) : ico(ICON[i.kind]), h('span', {}, i.name)); return b; })));
       return;
     }
     const arrow = (k) => (st.key === k ? h('span', { 'aria-hidden': 'true' }, st.dir > 0 ? '↑' : '↓') : '');
@@ -220,10 +231,12 @@ tabs.forEach((t, i) => {
     opener = document.activeElement;
     const shot = SHOT[item.kind === 'folder' ? '' : item.name];
     let content;
-    if (shot) content = h('img', { src: shot.src, alt: shot.alt, width: '1600', height: '1000' });
+    const pic = PIC[item.name];
+    if (pic) content = h('img', { class: 'pic', src: `assets/pics/${pic.key}-1000.webp`, alt: pic.alt, width: '1000', height: '667' });
+    else if (shot) content = h('img', { src: shot.src, alt: shot.alt, width: '1600', height: '1000' });
     else if (TEXT[item.name]) content = h('pre', {}, TEXT[item.name]);
-    else content = h('p', { class: 'msg' }, item.kind === 'image' ? 'This demo has no preview for this picture. Open Sunrise over the valley.jpg to see one.' : item.kind === 'pdf' ? 'This demo has no preview for this document. Open Invoice 1042.pdf to see one.' : 'No preview for this file type. In the app you would download the original.');
-    const cap = shot ? shot.cap : TEXT[item.name] ? 'Sample file contents. Nothing is downloaded in this demo.' : 'Sample file.';
+    else content = h('p', { class: 'msg' }, item.kind === 'pdf' ? 'This demo has no preview for this document. Open Invoice 1042.pdf to see one.' : 'No preview for this file type. In the app you would download the original.');
+    const cap = pic ? 'Sample picture, shown at preview size. Nothing is downloaded in this demo.' : shot ? shot.cap : TEXT[item.name] ? 'Sample file contents. Nothing is downloaded in this demo.' : 'Sample file.';
     prevBox.replaceChildren(
       h('header', {}, h('button', { type: 'button', class: 'd-btn', 'data-close': '', onclick: closePreview }, ico('i-close'), h('span', { class: 'vh' }, 'Close preview')), h('strong', { id: 'dp-title' }, item.name), h('span', { class: 'muted' }, fmtSize(item.size))),
       h('div', { class: 'pv' }, content), h('div', { class: 'cap' }, cap));
