@@ -20,7 +20,7 @@
     <sys:Double x:Key="FontSize.Stat">36</sys:Double>
     <!-- The one large state on Home ("Sharing is on"). -->
     <sys:Double x:Key="FontSize.Hero">28</sys:Double>
-    <sys:Double x:Key="FontSize.Code">28</sys:Double>
+    <sys:Double x:Key="FontSize.Code">24</sys:Double>
     <sys:Double x:Key="FontSize.Icon">16</sys:Double>
 
     <!-- Spacing (4 px grid). -->

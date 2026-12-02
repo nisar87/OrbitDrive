@@ -67,7 +67,7 @@ public partial class DevicesPage : UserControl
         {
             if (p > 0)
             {
-                var dash = new Run("  -  ");
+                var dash = new Run(" - ");
                 dash.SetResourceReference(TextElement.ForegroundProperty, "Brand.Accent");
                 CodeText.Inlines.Add(dash);
             }

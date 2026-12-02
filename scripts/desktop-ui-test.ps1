@@ -154,10 +154,12 @@ function ClickAt($rect) {
     [Native.Mouse]::mouse_event(0x2, 0, 0, 0, [UIntPtr]::Zero); [Native.Mouse]::mouse_event(0x4, 0, 0, 0, [UIntPtr]::Zero)
 }
 function FindTrayIcon {
+    # Any button called MyOrbitDrive that is not in the console's own window: the taskbar's notification area or its overflow flyout.
     $name = New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'MyOrbitDrive')
-    foreach ($className in 'Shell_TrayWnd', 'NotifyIconOverflowWindow') {
-        $host_ = $AE::RootElement.FindFirst($Scope::Children, (New-Object System.Windows.Automation.PropertyCondition($AE::ClassNameProperty, $className)))
-        if ($host_) { $hit = $host_.FindFirst($Scope::Descendants, $name); if ($hit -and -not $hit.Current.IsOffscreen) { return $hit } }
+    $button = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
+    $both = New-Object System.Windows.Automation.AndCondition($name, $button)
+    foreach ($hit in $AE::RootElement.FindAll($Scope::Descendants, $both)) {
+        if ($hit.Current.ProcessId -ne $script:win.Current.ProcessId -and -not $hit.Current.IsOffscreen) { return $hit }
     }
     $null
 }
@@ -184,6 +186,7 @@ function ShotFlyout {
         $bitmap.Save((Join-Path $OutDir ("{0}-{1:D2}-tray-flyout.png" -f $Prefix, $script:shots)), [System.Drawing.Imaging.ImageFormat]::Png)
         [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 400
     } catch { Set-Content $note "tray flyout not captured: $($_.Exception.Message)" }
+    if (Test-Path $note) { Write-Host (Get-Content $note -Raw) }
 }
 # Windows high contrast on or off for the run (the legacy system-wide switch; may be refused on a runner).
 Add-Type -Namespace Native -Name Contrast -MemberDefinition '[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public struct HC { public uint cbSize; public uint dwFlags; public string lpszDefaultScheme; } [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SystemParametersInfoW")] public static extern bool Spi(uint action, uint param, ref HC hc, uint flags);'
@@ -603,20 +606,21 @@ try {
     [void]$console.WaitForExit(15000)
     for ($i = 0; $i -lt 50 -and (Agents).Count -gt 0; $i++) { Start-Sleep -Milliseconds 200 }
 
-    # Dark theme: same real console, forced dark, for visual review.
-    $console = Start-Process -FilePath $Exe -ArgumentList '--theme', 'dark', '--state', "`"$state`"" -PassThru
+    # A last pass with a fixed theme (dark unless a light or dark run was asked for), on a clean desktop, for visual review.
+    $FinalTheme = if ($Theme -in 'light', 'dark') { $Theme } else { 'dark' }
+    $console = Start-Process -FilePath $Exe -ArgumentList '--theme', $FinalTheme, '--state', "`"$state`"" -PassThru
     AttachWindow $console
     [void](WaitText 'StateText' '^Sharing is on$' 60000)
-    Shot 'dark-home'
-    Nav 'Shared folders'; Shot 'dark-shared-folders'
-    Nav 'Devices'; Click 'PairButton'; [void](WaitText 'PairCode' '^[A-Z0-9]{6}-[A-Z0-9]{10}$'); Start-Sleep -Milliseconds 600; Shot 'dark-devices'
-    Nav 'Activity'; Shot 'dark-activity'
-    Nav 'Settings'; Shot 'dark-settings'
+    Shot 'clean-home'; ShotFlyout
+    Nav 'Shared folders'; Shot 'clean-shared-folders'
+    Nav 'Devices'; Start-Sleep -Milliseconds 400; Shot 'clean-devices-empty'; Click 'PairButton'; [void](WaitText 'PairCode' '^[A-Z0-9]{6}-[A-Z0-9]{10}$'); Start-Sleep -Milliseconds 600; Shot 'clean-devices-pairing'
+    Nav 'Activity'; Shot 'clean-activity'
+    Nav 'Settings'; Shot 'clean-settings'
     Nav 'Settings'
-    Check ((WaitText 'DiagnosticsText' 'Theme: Dark') -ne '') 'the console runs with the dark theme when asked'
+    Check ((WaitText 'DiagnosticsText' "Theme: $(if ($FinalTheme -eq 'light') { 'Light' } else { 'Dark' })") -ne '') 'the console runs with the chosen theme when asked'
     $diagnostics = (Find 'DiagnosticsText').Current.Name
     Check ($diagnostics -match 'Network cost: (unrestricted|metered|unknown)') "Windows answered the network-cost query: $([regex]::Match($diagnostics, 'Network cost: [^\r\n]*').Value)"
-    Shot 'dark-diagnostics'
+    Shot 'clean-diagnostics'
     Nav 'Settings'
     Click 'QuitButton'
     [void]$console.WaitForExit(15000)
