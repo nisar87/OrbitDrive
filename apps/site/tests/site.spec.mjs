@@ -67,16 +67,42 @@ test('every image has alt text, one h1, landmarks, links go somewhere', async ({
   for (const href of await page.locator('a[href^="#"]').evaluateAll((a) => a.map((x) => x.getAttribute('href')))) if (href.length > 1) expect(await page.locator(href).count(), href).toBe(1);
 });
 
-for (const scheme of ['light']) test(`axe: WCAG 2.2 AA rules, ${scheme}`, async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => document.querySelectorAll('.reveal').forEach((e) => e.classList.add('in')));
-  await page.waitForTimeout(800);
-  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-  expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+for (const scheme of ['light', 'dark']) test(`axe: WCAG 2.2 AA rules, ${scheme}`, async ({ browser }, info) => {
+  const ctx = await browser.newContext({ colorScheme: scheme, ...(info.project.use.viewport ? { viewport: info.project.use.viewport } : {}), ...(info.project.use.isMobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
+  const page = await ctx.newPage();
+  await page.route(PLANS_URL, (route) => route.abort());
+  await page.goto('http://127.0.0.1:5180/');
+  await page.evaluate(() => document.querySelectorAll('.travel-fig').forEach((e) => e.classList.add('in')));
+  await page.waitForTimeout(3500);
+  const check = async (label) => {
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(r.violations.map((v) => `${label} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+  };
+  await check('home');
+  await page.getByRole('button', { name: 'Photos' }).first().click();
+  await page.getByRole('button', { name: 'Trip to the north' }).first().click();
+  await page.getByRole('button', { name: 'Sunrise over the valley.jpg' }).click();
+  await check('demo preview');
+  await ctx.close();
 });
 
+for (const slug of ['product', 'use-cases', 'gallery', 'security']) {
+  test(`${slug} page: loads, one h1, contact footer, no accessibility violations (light and dark)`, async ({ browser }) => {
+    for (const scheme of ['light', 'dark']) {
+      const ctx = await browser.newContext({ colorScheme: scheme }); const page = await ctx.newPage();
+      await page.goto(`http://127.0.0.1:5180/${slug}.html`);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('footer')).toContainText('+92 321 8554745');
+      if (slug === 'gallery') await expect(page.locator('#gal button')).toHaveCount(18);
+      const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+      expect(r.violations.map((v) => `${scheme} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+      await ctx.close();
+    }
+  });
+}
+
 test('tabs work by keyboard and show one panel', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/product.html');
   const first = page.getByRole('tab', { name: 'Explorer' });
   await first.focus(); await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'true');
@@ -85,7 +111,7 @@ test('tabs work by keyboard and show one panel', async ({ page }) => {
 });
 
 test('gallery filter and lightbox (Escape closes, focus returns)', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/gallery.html');
   const all = await page.locator('#gal button').count(); expect(all).toBe(18);
   await page.getByRole('button', { name: 'Windows app', exact: true }).click();
   expect(await page.locator('#gal button:not([hidden])').count()).toBe(4);
@@ -94,10 +120,35 @@ test('gallery filter and lightbox (Escape closes, focus returns)', async ({ page
   await expect(page.locator('#lb')).toBeHidden(); await expect(b).toBeFocused();
 });
 
-test('reduced motion: content visible immediately, no reveal transforms', async ({ browser }) => {
+test('reduced motion: the final frame is shown at once and nothing is animated or looping', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce' }); const page = await ctx.newPage(); await page.goto('http://127.0.0.1:5180/');
-  expect(await page.locator('.reveal:not(.in)').count()).toBe(0);
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.reveal')).transitionDuration)).toMatch(/^0s/);
+  await page.waitForTimeout(600);
+  // Hero: the preview is open, the orbit line is drawn in full and the script has set nothing on them.
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.stage .d .h-open')).opacity)).toBe('1');
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.stage .d .h-line')).opacity)).toBe('1');
+  expect(await page.evaluate(() => document.querySelector('.stage .d .h-line').hasAttribute('stroke-dasharray'))).toBe(false);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.stage .d .h-flyer')).opacity)).toBe('0');
+  // Diagram: fully drawn with no transition.
+  const leg = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('.travel-fig .t-leg')); return [s.strokeDashoffset, s.transitionDuration, getComputedStyle(document.querySelector('.travel-fig .t-node')).opacity]; });
+  expect(leg[0]).not.toBe('1px'); expect(leg[1]).toMatch(/^0s/); expect(leg[2]).toBe('1');
+  // No frame loop: two samples a moment apart are identical.
+  const sample = () => page.evaluate(() => document.querySelector('.stage .d').outerHTML);
+  const a = await sample(); await page.waitForTimeout(700); expect(await sample()).toBe(a);
+  await ctx.close();
+});
+
+test('motion is on by default: the hero loop runs and pauses with the tab (decorative, hidden from screen readers)', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.locator('.stage svg[aria-hidden=true]').count()).toBe(2);
+  const sample = () => page.evaluate(() => document.querySelector('.stage .d .h-flyer').getAttribute('transform') + document.querySelector('.stage .d .h-line').getAttribute('stroke-dasharray'));
+  const a = await sample(); await page.waitForTimeout(1500); expect(await sample()).not.toBe(a);
+});
+
+test('without JavaScript the hero shows its final frame and the demo shows a screenshot instead', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false }); const page = await ctx.newPage(); await page.goto('http://127.0.0.1:5180/');
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.stage .d .h-open')).opacity)).toBe('1');
+  await expect(page.locator('.demo-fallback img')).toBeVisible();
+  await expect(page.locator('#demo-app')).toBeHidden();
   await ctx.close();
 });
 
@@ -144,4 +195,80 @@ test('limits come from the service too, so what the owner sets in the console is
   await expect(page.locator('[data-limits="plus"]')).toHaveText('Up to 4 PCs, 6 paired devices, 60 files per day, up to 2 GB per file, up to 30 GB per day');
   await expect(page.locator('[data-limits="office"]')).toHaveText('Up to 10 PCs, unlimited devices, unlimited files, up to 2 GB per file, up to 100 GB per day');
   await expect(page.locator('[data-limits="free"]')).toHaveText('Up to 1 PC, 1 paired device, 5 files per day, up to 100 MB per file, up to 300 MB per day');
+});
+
+test('demo explorer: click folders, sort, switch views, preview a picture and a PDF, labelled as a demo, connects to nothing', async ({ page }) => {
+  const external = []; page.on('request', (r) => { const u = new URL(r.url()); if (!['127.0.0.1', 'localhost'].includes(u.hostname) && r.url() !== PLANS_URL) external.push(r.url()); });
+  await page.goto('/');
+  await expect(page.locator('#demo')).toContainText('Sample files only');
+  await expect(page.locator('#demo .pill').first()).toHaveText('Demo');
+  const demo = page.locator('#demo-app');
+  await expect(demo.locator('.d-status')).toHaveText('3 items');
+  // folders open, breadcrumbs follow, Up goes back
+  await demo.getByRole('button', { name: 'Documents' }).last().click();
+  await expect(demo.locator('.crumbs')).toContainText('Documents');
+  await expect(demo.locator('.d-status')).toHaveText('3 items');
+  await demo.getByRole('button', { name: 'Up one folder' }).click();
+  await expect(demo.locator('.crumbs button[aria-current=true]')).toHaveText('Demo PC');
+  // sorting: Photos folder, by name then reversed
+  await demo.getByRole('button', { name: 'Photos' }).first().click(); await demo.getByRole('button', { name: 'Trip to the north' }).first().click();
+  const names = () => demo.locator('.d-name span').allTextContents();
+  expect(await names()).toEqual(['Camp at dusk.jpg', 'Lake at noon.jpg', 'Sunrise over the valley.jpg']);
+  await demo.getByRole('button', { name: 'Name' }).first().click();
+  await expect(demo.locator('th[aria-sort=descending]')).toHaveCount(1);
+  expect(await names()).toEqual(['Sunrise over the valley.jpg', 'Lake at noon.jpg', 'Camp at dusk.jpg']);
+  // filter
+  await demo.getByLabel('Filter files in this folder').fill('lake');
+  expect(await names()).toEqual(['Lake at noon.jpg']); await demo.getByLabel('Filter files in this folder').fill('');
+  // icon view
+  await demo.getByRole('button', { name: 'Icon view' }).click();
+  await expect(demo.locator('.d-tile')).toHaveCount(3); await expect(demo.getByRole('button', { name: 'Icon view' })).toHaveAttribute('aria-pressed', 'true');
+  // picture preview: the real screenshot, Escape closes and focus returns
+  await demo.locator('.d-tile', { hasText: 'Sunrise' }).click();
+  await expect(demo.locator('.d-prev')).toBeVisible();
+  await expect(demo.locator('.d-prev img')).toHaveAttribute('src', 'assets/shots/desktop-07-preview-image.webp');
+  expect(await demo.locator('.d-prev img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+  await page.keyboard.press('Escape'); await expect(demo.locator('.d-prev')).toBeHidden();
+  await expect(demo.locator('.d-tile', { hasText: 'Sunrise' })).toBeFocused();
+  // PDF preview
+  await demo.getByRole('button', { name: 'Up one folder' }).click(); await demo.getByRole('button', { name: 'Up one folder' }).click();
+  await demo.getByRole('button', { name: 'Documents' }).last().click(); await demo.getByRole('button', { name: 'Invoices' }).last().click();
+  await demo.getByRole('button', { name: 'Invoice 1042.pdf' }).click();
+  await expect(demo.locator('.d-prev img')).toHaveAttribute('src', 'assets/shots/desktop-08-preview-pdf.webp');
+  await demo.getByRole('button', { name: 'Close preview' }).click();
+  // a file without a shipped preview says so instead of inventing one
+  await demo.getByRole('button', { name: 'Invoice 1043.pdf' }).click();
+  await expect(demo.locator('.d-prev .msg')).toContainText('no preview');
+  expect(external).toEqual([]);
+});
+
+test('demo and pairing simulation work with the keyboard alone', async ({ page }) => {
+  await page.goto('/');
+  const first = page.locator('#demo-app .d-name').first(); await first.focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('#demo-app .crumbs')).toContainText('Documents');
+  await page.getByRole('button', { name: 'Approve on the PC (demo)' }).isDisabled();
+  await page.getByRole('button', { name: 'Show a demo code' }).focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('#simcode')).toHaveText(/^\d{6}$/);
+  await page.getByRole('button', { name: 'Approve on the PC (demo)' }).focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('#simlink')).toBeVisible(); await expect(page.locator('#simmsg')).toContainText('Approved on the PC (demo)');
+});
+
+test('the home page has only the planned sections, and the moved content lives on its own pages', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.locator('main > section').evaluateAll((s) => s.map((x) => x.id || x.className))).toEqual(['top', 'demo', 'travel', 'trust', 'plans', 'faq', 'get-started']);
+  expect(await page.locator('main h1').count()).toBe(1);
+  const levels = await page.locator('main h1, main h2, main h3').evaluateAll((h) => h.map((x) => +x.tagName[1]));
+  for (let i = 1; i < levels.length; i++) expect(levels[i] - levels[i - 1], `heading order at ${i}`).toBeLessThanOrEqual(1);
+  await page.goto('/use-cases.html'); await expect(page.locator('main')).toContainText('At a meeting');
+  await page.goto('/product.html'); await expect(page.locator('main')).toContainText('Pair with a code or QR');
+  await page.goto('/security.html'); await expect(page.locator('main')).toContainText('Does not follow links out of a shared folder');
+});
+
+test('sitemap lists every page and the fonts are self-hosted', async ({ request, page }) => {
+  const xml = await (await request.get('/sitemap.xml')).text();
+  for (const s of ['', 'product', 'use-cases', 'gallery', 'security', 'services', 'privacy', 'terms', 'refund', 'delivery', 'contact']) expect(xml).toContain(`<loc>https://myorbitdrive.app/${s}</loc>`);
+  const fonts = []; page.on('response', (r) => { if (r.url().endsWith('.woff2')) fonts.push(new URL(r.url()).hostname); });
+  await page.goto('/'); await page.waitForTimeout(800);
+  expect(fonts.length).toBeGreaterThanOrEqual(2); expect(new Set(fonts)).toEqual(new Set(['127.0.0.1']));
+  expect(await page.evaluate(() => document.fonts.check('600 20px "Bricolage Grotesque"') && document.fonts.check('400 16px "Instrument Sans"'))).toBe(true);
 });

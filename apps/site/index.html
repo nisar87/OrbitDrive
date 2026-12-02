@@ -5,134 +5,200 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MyOrbitDrive: Your PC files, wherever you are</title>
 <meta name="description" content="Open the folders you choose on your Windows PC from your phone or any browser. Read-only by default, approved on the PC, nothing synced to a cloud drive. Early version.">
-<meta name="theme-color" content="#142C43">
+<meta name="theme-color" content="#F5F5F2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B0C0F" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://relay.myorbitdrive.app; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="canonical" href="https://myorbitdrive.app/">
 <meta property="og:title" content="MyOrbitDrive: Your PC files, wherever you are"><meta property="og:description" content="Open the folders you choose from your phone or any browser. You approve every folder and device.">
-<meta property="og:type" content="website"><link rel="canonical" href="https://myorbitdrive.app/"><meta property="og:url" content="https://myorbitdrive.app/"><meta property="og:image" content="https://myorbitdrive.app/assets/og-image-1200x630.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:url" content="https://myorbitdrive.app/"><meta property="og:image" content="https://myorbitdrive.app/assets/og-image-1200x630.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"MyOrbitDrive","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows","description":"Open approved folders on your Windows PC from your phone or any browser."}</script>
 </head>
-<body>
+<body class="menu">
+<svg width="0" height="0" aria-hidden="true" focusable="false" class="sprite"><defs>
+<symbol id="i-folder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4"/></g></symbol>
+<symbol id="i-pdf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 16.5h6"/></g></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 12h6M9 15h6M9 18h3"/></g></symbol>
+<symbol id="i-sheet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14"/></g></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></g></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/></g></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></g></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></g></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></g></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z"/></g></symbol>
+<symbol id="i-theme" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></g></symbol>
+<symbol id="i-pc" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="38" height="25" rx="3"/><path d="M17 41h14M24 33v8"/></g></symbol>
+<symbol id="i-phone" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="4" width="22" height="40" rx="4"/><path d="M21 38h6"/></g></symbol>
+<symbol id="i-relay" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M13 24h22M28 17l7 7-7 7"/></g></symbol>
+<symbol id="i-browser" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="40" height="32" rx="3"/><path d="M4 17h40M10 12.5h.01M15 12.5h.01"/></g></symbol>
+</defs></svg>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="#top" aria-label="MyOrbitDrive home"><img src="assets/horizontal-light.svg" alt="MyOrbitDrive" width="190" height="34"></a>
-  <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
-  <nav class="main" id="nav" aria-label="Main">
-    <a href="#how">How it works</a><a href="#product">Product</a><a href="#transfer">Transfers</a><a href="#security">Security</a><a href="#gallery">Gallery</a><a href="#plans">Plans &amp; pricing</a><a href="#faq">FAQ</a><a href="contact">Contact</a>
-  </nav>
-  <a class="btn primary" data-app href="#get-started">Open web app</a>
+  <a class="brand" href="#top" aria-label="MyOrbitDrive home"><img src="assets/horizontal-light.svg" alt="MyOrbitDrive" width="181" height="32"></a>
+  <nav class="main" id="nav" aria-label="Main"><a href="#demo">Demo</a><a href="#travel">How it travels</a><a href="#trust">Security</a><a href="#plans">Pricing</a><a href="product">Product</a><a href="#faq">FAQ</a></nav>
+  <div class="tools"><button type="button" class="theme-btn" id="theme" aria-label="Switch colour theme" aria-pressed="false"><svg aria-hidden="true" focusable="false"><use href="#i-theme"/></svg></button><button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button><a class="btn primary" data-app href="/#get-started">Open web app</a></div>
 </div></header>
-
 <main id="main">
-<section class="hero" id="top"><div class="wrap grid">
-  <div>
-    <p class="eyebrow">For Windows PCs <span class="badge">Early version</span></p>
-    <h1>Your PC files. <span>Wherever you are.</span></h1>
-    <p class="lead">Open the folders you choose from your phone or any browser. Browse, preview and download. Read-only by default, approved on your PC, and nothing is synced to a cloud drive.</p>
-    <div class="cta-row"><a class="btn primary" data-app href="#get-started">Open web app</a><a class="btn ghost" href="#how">See how it works</a></div>
-    <p class="fine">The Windows app is an unsigned early version. Windows may ask you to confirm before it runs.</p>
+
+<section class="hero" id="top"><div class="wrap">
+  <div class="hero-top">
+    <h1>Your PC files. Wherever you are.</h1>
+    <div class="hero-copy">
+      <p class="lead">Open the folders you choose from your phone or any browser. Read-only by default, approved on your PC, and nothing synced to a cloud drive.</p>
+      <div><div class="cta-row"><a class="btn primary" data-app href="#get-started">Open web app</a><a class="btn ghost" href="#demo">Try the demo</a></div>
+      <p class="fine">Early version. The Windows app is unsigned, so Windows may ask you to confirm before it runs.</p></div>
+    </div>
   </div>
-  <img class="shot" src="assets/shots/desktop-07-preview-image.webp" width="1600" height="1000" alt="The MyOrbitDrive web app showing a picture from a PC folder open in a preview window, inside a browser desktop with a file explorer behind it" fetchpriority="high">
+  <figure class="stage" id="stage">
+    <svg class="d" viewBox="0 0 1160 440" width="1160" height="440" aria-hidden="true" focusable="false">
+      <defs><clipPath id="phone-clip"><rect x="910" y="54" width="158" height="352" rx="22"/></clipPath></defs>
+      <g>
+        <rect class="ink ink-fill" x="70" y="140" width="330" height="200" rx="14"/>
+        <rect class="screen-bg" x="86" y="156" width="298" height="168" rx="6"/>
+        <path class="ink" d="M235 340v34M165 376h140"/>
+        <rect class="dimfill" x="100" y="169" width="64" height="7" rx="3.5"/>
+        <rect class="row-hl" x="96" y="232" width="278" height="36" rx="8"/>
+        <g transform="translate(122 212) scale(.5)"><path class="file-glyph dg" d="M-14 -18H6L14 -10V18H-14Z"/></g>
+        <g transform="translate(122 250) scale(.5)"><path class="file-glyph" d="M-14 -18H6L14 -10V18H-14Z"/><path class="ink" d="M6 -18V-10H14"/></g>
+        <g transform="translate(122 288) scale(.5)"><path class="file-glyph dg" d="M-14 -18H6L14 -10V18H-14Z"/></g>
+        <rect class="dimfill" x="146" y="208" width="110" height="7" rx="3.5"/>
+        <rect class="inkfill" x="146" y="246.5" width="150" height="7" rx="3.5"/>
+        <rect class="dimfill" x="146" y="284" width="90" height="7" rx="3.5"/>
+      </g>
+      <path class="orbit-ghost" d="M122 250C150 40 800 -30 989 230"/>
+      <path class="orbit h-line" d="M122 250C150 40 800 -30 989 230"/>
+      <g>
+        <rect class="ink ink-fill" x="900" y="44" width="178" height="372" rx="32"/>
+        <g clip-path="url(#phone-clip)">
+          <image href="assets/shots/phone-05-explorer.webp" x="910" y="54" width="158" height="352" preserveAspectRatio="xMidYMid slice"/>
+          <g class="h-open" data-c="989 230"><image href="assets/shots/phone-07-preview-image.webp" x="910" y="54" width="158" height="352" preserveAspectRatio="xMidYMid slice"/></g>
+        </g>
+        <rect class="dimfill" x="965" y="47" width="48" height="5" rx="2.5"/>
+      </g>
+      <g class="h-flyer" data-s="1" opacity="0" transform="translate(122 250) scale(.5)"><path class="file-glyph" d="M-14 -18H6L14 -10V18H-14Z"/><path class="ink" d="M6 -18V-10H14"/></g>
+    </svg>
+    <svg class="m" viewBox="0 0 360 500" width="360" height="500" aria-hidden="true" focusable="false">
+      <defs><clipPath id="phone-clip-m"><rect x="205" y="209" width="122" height="274" rx="18"/></clipPath></defs>
+      <g>
+        <rect class="ink ink-fill" x="16" y="24" width="200" height="124" rx="12"/>
+        <rect class="screen-bg" x="26" y="34" width="180" height="104" rx="5"/>
+        <path class="ink" d="M116 148v22M76 170h80"/>
+        <rect class="dimfill" x="36" y="42" width="40" height="5" rx="2.5"/>
+        <rect class="row-hl" x="32" y="74" width="168" height="24" rx="6"/>
+        <g transform="translate(48 60) scale(.35)"><path class="file-glyph dg" d="M-14 -18H6L14 -10V18H-14Z"/></g>
+        <g transform="translate(48 86) scale(.35)"><path class="file-glyph" d="M-14 -18H6L14 -10V18H-14Z"/><path class="ink" d="M6 -18V-10H14"/></g>
+        <g transform="translate(48 112) scale(.35)"><path class="file-glyph dg" d="M-14 -18H6L14 -10V18H-14Z"/></g>
+        <rect class="dimfill" x="64" y="57" width="70" height="5" rx="2.5"/><rect class="inkfill" x="64" y="83.5" width="96" height="5" rx="2.5"/><rect class="dimfill" x="64" y="109.5" width="56" height="5" rx="2.5"/>
+      </g>
+      <path class="orbit-ghost" d="M48 86C70 -30 350 -10 266 346"/>
+      <path class="orbit h-line" d="M48 86C70 -30 350 -10 266 346"/>
+      <g>
+        <rect class="ink ink-fill" x="196" y="200" width="140" height="292" rx="26"/>
+        <g clip-path="url(#phone-clip-m)">
+          <image href="assets/shots/phone-05-explorer.webp" x="205" y="209" width="122" height="274" preserveAspectRatio="xMidYMid slice"/>
+          <g class="h-open" data-c="266 346"><image href="assets/shots/phone-07-preview-image.webp" x="205" y="209" width="122" height="274" preserveAspectRatio="xMidYMid slice"/></g>
+        </g>
+        <rect class="dimfill" x="248" y="203" width="36" height="4" rx="2"/>
+      </g>
+      <g class="h-flyer" data-s=".7" opacity="0" transform="translate(48 86) scale(.35)"><path class="file-glyph" d="M-14 -18H6L14 -10V18H-14Z"/><path class="ink" d="M6 -18V-10H14"/></g>
+    </svg>
+    <figcaption>A file on the PC opens as a preview on the phone. The PC is a drawing. The phone screen is a real screenshot of the web app in a phone-sized browser window, with sample files.</figcaption>
+  </figure>
 </div></section>
 
-<section class="tint" id="how"><div class="wrap">
-  <p class="eyebrow">How it works</p><h2>Three steps. No router settings.</h2>
-  <p class="lead">The PC app connects out to a relay, so there is nothing to open on your home network.</p>
-  <ol class="steps reveal">
-    <li><h3>Install and choose folders</h3><p>Install the app on your Windows PC and tick the folders to share. Nothing else is visible.</p></li>
-    <li><h3>Pair with a code or QR</h3><p>Show a one-time code on the PC, scan or type it on your phone, then approve the request on the PC.</p></li>
-    <li><h3>Browse from anywhere</h3><p>Sign in to the web app on any browser. Your PC must be on, awake and running the app.</p></li>
-  </ol>
-  <div class="sim" aria-labelledby="simh">
-    <span class="label">Illustrative simulation, not a live connection</span>
-    <h3 id="simh">Try the pairing flow</h3>
-    <p>This is how the code works. It is generated here in your browser and connects to nothing.</p>
-    <div class="code" id="simcode" aria-live="polite">------</div>
-    <button type="button" id="simbtn">Show a demo code</button>
-    <p id="simmsg" class="sim-msg"></p>
+<section class="band" id="demo"><div class="wrap">
+  <div class="sec-head"><h2>Try the explorer, right here</h2><p class="lead">A working copy of the file explorer. Open the sample folders, sort, switch views, and preview a picture or a PDF.</p></div>
+  <div class="demo-wrap">
+    <p class="demo-note"><span class="pill">Demo</span><span>Sample files only. It runs in your browser and connects to nothing. The two previews are real screenshots of the app's Preview window.</span></p>
+    <div class="demo" id="demo-box">
+      <div class="demo-fallback"><img src="assets/shots/desktop-05-explorer.webp" width="1600" height="1000" loading="lazy" alt="Screenshot of the explorer in the web app listing three shared folders: Documents, Photos and Projects. The interactive demo needs JavaScript."></div>
+      <div class="demo-app" id="demo-app" role="group" aria-label="Demo file explorer with sample files"></div>
+    </div>
+    <div class="sim" aria-labelledby="simh">
+      <div>
+        <span class="pill">Illustrative simulation, not a live connection</span>
+        <h3 id="simh">Try the pairing flow</h3>
+        <p>This is how the code works. It is generated here in your browser and connects to nothing.</p>
+      </div>
+      <div>
+        <div class="code" id="simcode" aria-live="polite">------</div>
+        <div class="row"><button type="button" class="btn primary sm" id="simbtn">Show a demo code</button><button type="button" class="btn ghost sm" id="simok" disabled>Approve on the PC (demo)</button></div>
+        <p id="simmsg" class="sim-msg"></p>
+        <svg class="sim-link" id="simlink" viewBox="0 0 150 76" aria-hidden="true" focusable="false"></svg>
+      </div>
+    </div>
+    <p class="fine"><a href="product">See the full product tour</a>, with the three setup steps and more screens.</p>
   </div>
 </div></section>
 
-<section id="product"><div class="wrap tabs">
-  <p class="eyebrow">Product</p><h2>See what you get</h2>
-  <p class="lead">These are real screens from the running app with a demo account and sample files.</p>
-  <div role="tablist" aria-label="Product views">
-    <button role="tab" id="t1" aria-selected="true" aria-controls="p1">Explorer</button>
-    <button role="tab" id="t2" aria-selected="false" aria-controls="p2" tabindex="-1">Preview</button>
-    <button role="tab" id="t3" aria-selected="false" aria-controls="p3" tabindex="-1">Transfers</button>
-    <button role="tab" id="t4" aria-selected="false" aria-controls="p4" tabindex="-1">Windows app</button>
-    <button role="tab" id="t5" aria-selected="false" aria-controls="p5" tabindex="-1">On your phone</button>
+<section id="travel"><div class="wrap travel">
+  <div class="sec-head"><h2>How a file travels</h2><p class="lead">Your PC and your browser both connect out to the relay. When you open a file, the PC streams it through the relay to your browser.</p></div>
+  <figure class="travel-fig" id="travel-fig">
+    <svg class="h" viewBox="0 0 1000 262" role="img" aria-labelledby="dt dd" focusable="false"><title id="dt">How a file travels</title><desc id="dd">Your PC sends a file over HTTPS to the relay, which passes it over HTTPS to your browser.</desc>
+      <path class="orbit-ghost" d="M196 106C268 24 352 24 424 106M576 106C648 24 732 24 804 106"/>
+      <g class="t-node n1"><circle class="plate" cx="120" cy="120" r="66"/><use href="#i-pc" x="72" y="72" width="96" height="96"/><text class="t-text" x="120" y="226" text-anchor="middle">Your PC</text><text class="t-sub" x="120" y="248" text-anchor="middle">approved folders</text></g>
+      <g class="t-node n2"><circle class="plate solid" cx="500" cy="120" r="66"/><use class="inv" href="#i-relay" x="452" y="72" width="96" height="96"/><text class="t-text" x="500" y="226" text-anchor="middle">Relay</text><text class="t-sub" x="500" y="248" text-anchor="middle">passes data through</text></g>
+      <g class="t-node n3"><circle class="plate" cx="880" cy="120" r="66"/><use href="#i-browser" x="832" y="72" width="96" height="96"/><text class="t-text" x="880" y="226" text-anchor="middle">Your browser</text><text class="t-sub" x="880" y="248" text-anchor="middle">phone or computer</text></g>
+      <path class="t-leg l1" id="tl1" pathLength="1" d="M196 106C268 24 352 24 424 106"/><path class="t-chev l1c" d="M421.9 92.1L424 106L410.2 103.2"/>
+      <path class="t-leg l2" id="tl2" pathLength="1" d="M576 106C648 24 732 24 804 106"/><path class="t-chev l2c" d="M801.9 92.1L804 106L790.2 103.2"/>
+      <g class="t-tag t1"><use href="#i-lock" x="270" y="8" width="18" height="18"/><text class="t-tag" x="294" y="22">HTTPS</text></g>
+      <g class="t-tag t2"><use href="#i-lock" x="650" y="8" width="18" height="18"/><text class="t-tag" x="674" y="22">HTTPS</text></g>
+      <g class="t-pkt-g" id="pkt-h"><path class="t-pkt" d="M-7 -9H3L7 -5V9H-7Z"/></g>
+    </svg>
+    <svg class="v" viewBox="0 0 360 640" role="img" aria-labelledby="dt2 dd2" focusable="false"><title id="dt2">How a file travels</title><desc id="dd2">Your PC sends a file over HTTPS to the relay, which passes it over HTTPS to your browser.</desc>
+      <path class="orbit-ghost" d="M70 124C156 164 156 226 70 266M70 374C156 414 156 476 70 516"/>
+      <g class="t-node n1"><circle class="plate" cx="70" cy="70" r="54"/><use href="#i-pc" x="30" y="30" width="80" height="80"/><text class="t-text" x="146" y="64">Your PC</text><text class="t-sub" x="146" y="88">approved folders</text></g>
+      <g class="t-node n2"><circle class="plate solid" cx="70" cy="320" r="54"/><use class="inv" href="#i-relay" x="30" y="280" width="80" height="80"/><text class="t-text" x="146" y="314">Relay</text><text class="t-sub" x="146" y="338">passes data through</text></g>
+      <g class="t-node n3"><circle class="plate" cx="70" cy="570" r="54"/><use href="#i-browser" x="30" y="530" width="80" height="80"/><text class="t-text" x="146" y="564">Your browser</text><text class="t-sub" x="146" y="588">phone or computer</text></g>
+      <path class="t-leg l1" id="vl1" pathLength="1" d="M70 124C156 164 156 226 70 266"/><path class="t-chev l1c" d="M83.8 268.3L70 266L76.9 253.8"/>
+      <path class="t-leg l2" id="vl2" pathLength="1" d="M70 374C156 414 156 476 70 516"/><path class="t-chev l2c" d="M83.8 518.3L70 516L76.9 503.8"/>
+      <g class="t-tag t1"><use href="#i-lock" x="170" y="184" width="18" height="18"/><text class="t-tag" x="194" y="198">HTTPS</text></g>
+      <g class="t-tag t2"><use href="#i-lock" x="170" y="434" width="18" height="18"/><text class="t-tag" x="194" y="448">HTTPS</text></g>
+      <g class="t-pkt-g" id="pkt-v"><path class="t-pkt" d="M-7 -9H3L7 -5V9H-7Z"/></g>
+    </svg>
+  </figure>
+  <p class="plain"><strong>In plain words:</strong> every leg is encrypted with HTTPS, and the relay passes your file along without keeping it. Because the relay ends each encrypted connection to do that, this is not end-to-end encryption, and the app says so on screen.</p>
+</div></section>
+
+<section class="band" id="trust"><div class="wrap">
+  <div class="sec-head"><h2>What we can and can't see</h2><p class="lead">Built to keep you in control, and honest about what passes through our relay.</p></div>
+  <div class="sees">
+    <div class="a"><h3>What stays with you</h3><ul>
+      <li>Shares only folders you pick, read-only by default.</li>
+      <li>Every folder and every browser or phone is approved on your PC.</li>
+      <li>Your files stay on your PC, not in a cloud drive.</li>
+      <li>The app says what it can see: that the relay sent the file to your browser. It never claims your browser finished saving.</li>
+    </ul></div>
+    <div class="b"><h3>What passes through our relay</h3><ul>
+      <li>Every connection uses HTTPS: PC to relay, relay to browser.</li>
+      <li>Files pass through the relay without being stored.</li>
+      <li>The relay ends each HTTPS connection to pass your file along, so this is not end-to-end encryption.</li>
+      <li>An independent security review is still a next step.</li>
+    </ul></div>
   </div>
-  <div role="tabpanel" id="p1" aria-labelledby="t1"><div><h3>A familiar file explorer</h3><p class="lead">Folders, sorting, filtering and list or icon views, in a browser window that feels like Windows.</p></div><img class="shot" loading="lazy" src="assets/shots/desktop-05-explorer.webp" width="1600" height="1000" alt="File Explorer in the web app listing three shared folders: Documents, Photos and Projects"></div>
-  <div role="tabpanel" id="p2" aria-labelledby="t2" hidden><div><h3>Look before you download</h3><p class="lead">Pictures and PDFs open in a preview. The original is downloaded only when you ask.</p></div><img class="shot" loading="lazy" src="assets/shots/desktop-08-preview-pdf.webp" width="1600" height="1000" alt="A two-page sample invoice PDF open in the Preview window, with a Download original button"></div>
-  <div role="tabpanel" id="p3" aria-labelledby="t3" hidden><div><h3>Honest transfers</h3><p class="lead">The app says what it can see: that the relay sent the file to your browser. It never claims your browser finished saving.</p></div><img class="shot" loading="lazy" src="assets/shots/desktop-10-transfers.webp" width="1600" height="1000" alt="The Transfers window showing a picture handed to the browser, with a note that the app cannot see whether the browser finished saving"></div>
-  <div role="tabpanel" id="p4" aria-labelledby="t4" hidden><div><h3>A small Windows app</h3><p class="lead">You decide which folders are shared, who is paired, and you can pause or quit at any time.</p></div><img class="shot" loading="lazy" src="assets/win/win-home.webp" width="980" height="680" alt="The MyOrbitDrive Windows app home screen showing the PC as online"></div>
-  <div role="tabpanel" id="p5" aria-labelledby="t5" hidden><div><h3>Made for a phone browser</h3><p class="lead">The same app in a phone-sized window. Install it to your home screen if you like.</p><p class="fine">Shown as a phone-sized browser window, not a photo of a phone.</p></div><img class="shot phone-shot" loading="lazy" src="assets/shots/phone-05-explorer.webp" width="600" height="1300" alt="The web app on a phone-sized screen showing the contents of a shared folder"></div>
+  <p class="sees-foot"><a href="security">Read the full list</a>, including what the app does not do.</p>
 </div></section>
 
-<section class="tint"><div class="wrap">
-  <p class="eyebrow">What you can do</p><h2>The everyday jobs</h2><br>
-  <div class="story reveal"><div class="copy"><h3>Find the file without being at the desk</h3><p>Browse the folders you shared, sort and filter, and open pictures and PDFs in a preview. Nothing is copied until you press download.</p></div><img class="shot" loading="lazy" src="assets/shots/desktop-09-icons.webp" width="1600" height="1000" alt="A folder of three pictures in icon view"></div>
-  <div class="story reveal"><div class="copy"><h3>Send a file to your phone from the PC</h3><p>Right-click a file in Windows and choose Send to my phone. It waits in your Inbox, still on the PC, until you accept it or decline it.</p></div><img class="shot" loading="lazy" src="assets/shots/desktop-13-inbox.webp" width="1600" height="1000" alt="The Inbox showing a PDF offered by the PC, with Accept and download, Accept and save, and Decline buttons, and a note that nothing has been copied yet"></div>
-  <div class="story reveal"><div class="copy"><h3>You stay in control</h3><p>Every folder and every device needs your approval on the PC. Remove a phone or browser, or stop sharing a folder, whenever you like.</p></div><img class="shot" loading="lazy" src="assets/win/win-devices.webp" width="980" height="680" alt="The MyOrbitDrive Windows app listing a paired phone with an option to remove it"></div>
+<section id="plans"><div class="wrap">
+  <div class="sec-head"><h2>Free for one PC. More when you need it.</h2><p class="lead">Prices in US dollars with the Pakistani rupee amount beside them (you pay in rupees), as one-time passes that do not renew by themselves. Paid plans and the free limits start on the date announced on the <a href="services">Services page</a>; until then everything is free.</p></div>
+  <table class="price-table" role="table">
+    <caption class="vh">MyOrbitDrive plans and prices</caption>
+    <thead><tr><th scope="col">Plan</th><th scope="col">1 month</th><th scope="col">3 months</th><th scope="col">12 months</th><th scope="col">Limits</th></tr></thead>
+    <tbody>
+      <tr class="hl"><th scope="row">Free, for life<span class="tag">Free for one PC</span></th><td data-label="1 month">PKR 0</td><td data-label="3 months">PKR 0</td><td data-label="12 months">PKR 0</td><td class="lim"><span data-limits="free">Up to 1 PC, 1 paired device, 5 files per day, up to 100 MB per file, up to 300 MB per day</span></td></tr>
+      <tr><th scope="row">Plus</th><td data-label="1 month"><span data-plan="plus" data-months="1">$3.50 (PKR 1,000)</span></td><td data-label="3 months"><span data-plan="plus" data-months="3">$9 (PKR 2,500)</span></td><td data-label="12 months"><span data-plan="plus" data-months="12">$29 (PKR 8,000)</span></td><td class="lim"><span data-limits="plus">Up to 3 PCs, 5 paired devices, 50 files per day, up to 1 GB per file, up to 20 GB per day</span></td></tr>
+      <tr><th scope="row">Office</th><td data-label="1 month"><span data-plan="office" data-months="1">$11 (PKR 3,000)</span></td><td data-label="3 months"><span data-plan="office" data-months="3">$27 (PKR 7,500)</span></td><td data-label="12 months"><span data-plan="office" data-months="12">$86 (PKR 24,000)</span></td><td class="lim"><span data-limits="office">Up to 10 PCs, unlimited devices, unlimited files, up to 2 GB per file, up to 100 GB per day</span></td></tr>
+    </tbody>
+  </table>
+  <p class="price-actions"><a class="btn ghost" href="services">See all services and plan details</a></p>
 </div></section>
 
-<section id="transfer"><div class="wrap">
-  <p class="eyebrow">How a transfer works</p><h2>Through a relay, in transit only</h2>
-  <p class="lead">Your PC and your browser both connect out to the relay. When you open a file, the PC streams it through the relay to your browser.</p>
-  <div class="diagram">
-    <svg viewBox="0 0 900 190" role="img" aria-labelledby="dt dd"><title id="dt">How a file travels</title><desc id="dd">Your PC sends a file over HTTPS to the relay, which passes it over HTTPS to your browser.</desc>
-      <g font-family="system-ui,sans-serif" font-size="20" font-weight="600" fill="#142C43">
-      <rect x="20" y="50" width="220" height="90" rx="16" fill="#fff" stroke="#142C43" stroke-width="2.5"/><text x="130" y="92" text-anchor="middle">Your PC</text><text x="130" y="118" text-anchor="middle" font-size="15" font-weight="500" fill="#3A5169">approved folders</text>
-      <rect x="340" y="50" width="220" height="90" rx="16" fill="#142C43"/><text x="450" y="92" text-anchor="middle" fill="#fff">Relay</text><text x="450" y="118" text-anchor="middle" font-size="15" font-weight="500" fill="#A4E2CE">passes data through</text>
-      <rect x="660" y="50" width="220" height="90" rx="16" fill="#fff" stroke="#142C43" stroke-width="2.5"/><text x="770" y="92" text-anchor="middle">Your browser</text><text x="770" y="118" text-anchor="middle" font-size="15" font-weight="500" fill="#3A5169">phone or computer</text>
-      <path d="M244 95h92M564 95h92" stroke="#146F70" stroke-width="4" stroke-linecap="round"/><path d="M330 87l10 8-10 8M650 87l10 8-10 8" fill="none" stroke="#146F70" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="290" y="78" text-anchor="middle" font-size="15" fill="#146F70">HTTPS</text><text x="610" y="78" text-anchor="middle" font-size="15" fill="#146F70">HTTPS</text></g></svg>
-    <p class="note"><strong>In plain words:</strong> every leg is encrypted with HTTPS, and the relay passes your file along without keeping it. Because the relay ends each encrypted connection to do that, this is not end-to-end encryption, and the app says so on screen.</p>
-  </div>
-</div></section>
-
-<section class="tint"><div class="wrap">
-  <p class="eyebrow">Scenarios</p><h2>When people use it</h2>
-  <div class="cards">
-    <div class="card"><h3>At a meeting</h3><p>You need the latest copy of a document that is on your desk PC. Open it from your phone.</p></div>
-    <div class="card"><h3>Away from home</h3><p>Look through a photo folder on your PC from a laptop at someone else's place, with nothing left behind but a signed-out browser.</p></div>
-    <div class="card"><h3>Sharing with yourself</h3><p>Right-click a file on the PC and send it to your phone's Inbox.</p></div>
-    <div class="card"><h3>Large files</h3><p>Downloads are streamed, not loaded into memory, and can resume after an interruption.</p></div>
-  </div>
-</div></section>
-
-<section id="security"><div class="wrap">
-  <p class="eyebrow">Security</p><h2>Built to keep you in control</h2>
-  <div class="two">
-    <div class="card"><h3>How your files are protected</h3><ul><li>Shares only folders you pick, read-only by default</li><li>Needs your approval on the PC for every new browser or phone</li><li>Lets you remove a browser or PC at any time</li><li>Encrypts every connection with HTTPS between your PC, the relay and your browser</li><li>Keeps your files on your PC, not in a cloud drive</li><li>Does not follow links out of a shared folder</li><li>Has no ads and, on this page, no tracking scripts</li></ul></div>
-    <div class="card panel no"><h3>Good to know</h3><ul><li>Files pass through our relay, over HTTPS, without being stored; this is not end-to-end encryption</li><li>Your PC must be on, awake and online to be reachable</li><li>It only opens the folders you share and never runs programs on your PC</li><li>An independent security review is still a next step</li></ul></div>
-  </div>
-</div></section>
-
-<section class="tint" id="gallery"><div class="wrap">
-  <p class="eyebrow">Gallery</p><h2>Screens from the app</h2>
-  <p class="lead">Demo account, sample files. Select any screen to enlarge it.</p>
-  <div class="filters" role="group" aria-label="Filter screens"><button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="desktop">Browser</button><button aria-pressed="false" data-f="phone">Phone-sized</button><button aria-pressed="false" data-f="windows">Windows app</button></div>
-  <div class="gallery" id="gal"></div>
-  <dialog id="lb" aria-label="Enlarged screen"><div class="bar"><span id="lbcap"></span><button class="btn ghost" id="lbx" type="button">Close</button></div><div id="lbbox"></div></dialog>
-</div></section>
-
-<section class="tint" id="plans"><div class="wrap">
-  <p class="eyebrow">Plans &amp; pricing</p><h2>Free for one PC. More when you need it.</h2>
-  <p class="lead">Prices in US dollars with the Pakistani rupee amount beside them (you pay in rupees), as one-time passes that do not renew by themselves. Paid plans and the free limits start on the date announced on the <a href="services">Services page</a>; until then everything is free.</p>
-  <div class="cards">
-    <div class="card"><h3>Free, for life</h3><p><strong>PKR 0</strong><br>1 PC, 1 paired device, 5 files a day, up to 100 MB each.</p></div>
-    <div class="card"><h3>Plus</h3><p><strong>From <span data-plan="plus" data-months="1">$3.50 (PKR 1,000)</span> a month</strong><br>3 PCs, 5 devices, 50 files a day, up to 1 GB each. 3 months <span data-plan="plus" data-months="3">$9 (PKR 2,500)</span>, 12 months <span data-plan="plus" data-months="12">$29 (PKR 8,000)</span>.</p></div>
-    <div class="card"><h3>Office</h3><p><strong>From <span data-plan="office" data-months="1">$11 (PKR 3,000)</span> a month</strong><br>10 PCs, unlimited devices, files up to 2 GB, up to 100 GB a day. 12 months <span data-plan="office" data-months="12">$86 (PKR 24,000)</span>.</p></div>
-  </div>
-  <p><a class="btn ghost" href="services">See all services and plan details</a></p>
-</div></section>
-
-<section id="faq"><div class="wrap">
-  <p class="eyebrow">FAQ</p><h2>Questions</h2>
+<section class="band" id="faq"><div class="wrap">
+  <div class="sec-head"><h2>Questions</h2></div>
+  <div class="faq">
   <details><summary>Does my PC need to be on?</summary><p>Yes. It must be on, awake, online and running the app. When it is not, the web app shows it as offline.</p></details>
   <details><summary>Are my files stored in the cloud?</summary><p>No. Files are streamed from your PC through the relay to your browser. MyOrbitDrive is not a cloud drive and does not sync.</p></details>
   <details><summary>How is my data protected in transit?</summary><p>Every connection uses HTTPS, so what travels between your PC, the relay and your browser is encrypted on the way. The relay passes files through and does not store them or write their contents to logs.</p></details>
@@ -141,16 +207,16 @@
   <details><summary>What does Windows say when I run the app?</summary><p>The current build is an unsigned early version, so Windows may show a SmartScreen warning. Only run it if you downloaded it from the official release page.</p></details>
   <details><summary>Which devices work?</summary><p>The PC app is for Windows. The web app works in modern browsers on phones and computers.</p></details>
   <details><summary>What does it cost?</summary><p>It is free during the early version of MyOrbitDrive. The Free plan is planned to stay free for life for one PC, with paid Plus and Office plans for more PCs, devices and larger files. See <a href="services">Plans and prices</a>; no payment is taken yet.</p></details>
+  </div>
 </div></section>
 
 <section class="final" id="get-started"><div class="wrap">
   <h2>Your files, when you need them</h2><p class="lead">Install the Windows app on your PC, pair your phone, and approve what you share.</p>
   <div class="cta-row"><a class="btn primary" data-app href="#get-started">Open web app</a><a class="btn ghost" data-dl href="#get-started">Download the Windows app</a></div>
-  <p class="fine on-dark">Unsigned early version. Check the address before you download.</p>
+  <p class="fine">Unsigned early version. Check the address before you download.</p>
 </div></section>
 </main>
-
-<footer><div class="wrap"><div><img src="assets/horizontal-light.svg" alt="MyOrbitDrive" width="150" height="27"><p>Early version. Screens use a demo account and sample files.<br>Operated by Nisar Ahmad, Fateh Jang, Attock, Punjab, Pakistan.<br>Phone and WhatsApp: <a href="tel:+923218554745">+92 321 8554745</a> &middot; <a href="mailto:support@myorbitdrive.app">support@myorbitdrive.app</a></p></div><div><a href="#security">Security</a><a href="#faq">FAQ</a><a href="services">Services</a><a href="privacy">Privacy</a><a href="terms">Terms</a><a href="refund">Refunds</a><a href="delivery">Delivery</a><a href="contact">Contact</a></div></div></footer>
+<footer><div class="wrap"><div><img src="assets/horizontal-light.svg" alt="MyOrbitDrive" width="157" height="28" loading="lazy"><p>Early version. Screens use a demo account and sample files.<br>Operated by Nisar Ahmad, Fateh Jang, Attock, Punjab, Pakistan.<br>Phone and WhatsApp: <a href="tel:+923218554745">+92 321 8554745</a> &middot; <a href="mailto:support@myorbitdrive.app">support@myorbitdrive.app</a></p></div><div><a href="product">Product tour</a><a href="use-cases">Use cases</a><a href="gallery">Gallery</a><a href="security">Security</a><a href="services">Services</a><a href="privacy">Privacy</a><a href="terms">Terms</a><a href="refund">Refunds</a><a href="delivery">Delivery</a><a href="contact">Contact</a></div></div></footer>
 <script src="prices.js"></script>
 <script src="site.js"></script>
 </body></html>

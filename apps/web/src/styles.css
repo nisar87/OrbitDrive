@@ -374,3 +374,15 @@ dl.metrics dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right
 .meter { margin: 0.5rem 0; }
 .meter progress { display: block; width: 100%; height: 0.6rem; margin-top: 0.25rem; }
 .file-name { unicode-bidi: isolate; }
+
+/* Pairing success: the website hero's orbit link (presentation only). */
+.card.paired { align-items: center; text-align: center; }
+.orbit-link { width: 100%; max-width: 260px; height: auto; color: var(--text); }
+.orbit-link .o-body { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.orbit-link .o-ghost { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1 7; opacity: 0.55; }
+.orbit-link .o-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.orbit-link .o-check { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.orbit-link .o-dot { fill: currentColor; }
+.orbit-link:not(.still) .o-line { animation: orbit-draw 1.1s cubic-bezier(0.5, 0, 0.2, 1) both; }
+.orbit-link:not(.still) .o-check { animation: orbit-draw 0.35s ease-out 1s both; }
+@keyframes orbit-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

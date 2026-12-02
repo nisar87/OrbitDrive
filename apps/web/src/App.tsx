@@ -65,7 +65,7 @@ function Workspace({ session, onDevice, onSignOut, onAccountDeleted, onUnauthent
   if (pairing || !session.device) {
     return (
       <Shell title="Pair with your PC" account={session.email} onSignOut={askSignOut}>
-        <Pairing session={session} link={link} onLinkUsed={() => setLink(null)} onPaired={(device) => { onDevice(device); setPairing(false); }} />
+        <Pairing session={session} link={link} onLinkUsed={() => setLink(null)} onPaired={(device) => { setPairing(true); onDevice(device); }} onDone={() => setPairing(false)} />
         <details className="panel" data-testid="data-before-pairing">
           <summary>Your account and data</summary>
           <DataControls session={session} onAuthLost={onAuthLost} onDeleted={deleted} />

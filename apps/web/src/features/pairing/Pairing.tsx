@@ -3,8 +3,9 @@ import { api, ApiError, type Session } from '../../api';
 import type { ClaimPairingResponse, PairingState } from '../../protocol';
 import { parseManualCode, type PairingLink } from './pairingLink';
 import { QrScanner, canScan } from './QrScanner';
+import { PairedConnect } from './PairedConnect';
 
-interface Props { session: Session; link: PairingLink | null; onLinkUsed: () => void; onPaired: (device: { id: string; secret: string }) => void }
+interface Props { session: Session; link: PairingLink | null; onLinkUsed: () => void; onPaired: (device: { id: string; secret: string }) => void; onDone: () => void }
 
 function browserName(): string {
   const ua = navigator.userAgent;
@@ -13,7 +14,7 @@ function browserName(): string {
   return `${browser} on ${device}`;
 }
 
-export function Pairing({ session, link, onLinkUsed, onPaired }: Props) {
+export function Pairing({ session, link, onLinkUsed, onPaired, onDone }: Props) {
   const [code, setCode] = useState('');
   const [claim, setClaim] = useState<ClaimPairingResponse | null>(null);
   const [state, setState] = useState<PairingState | null>(null);
@@ -55,6 +56,7 @@ export function Pairing({ session, link, onLinkUsed, onPaired }: Props) {
     void start(parsed);
   }
 
+  if (claim && state === 'approved') return <PairedConnect pcName={claim.pcName} onDone={onDone} />;
   if (claim && state === 'claimed') {
     return (
       <section className="card" aria-live="polite">
