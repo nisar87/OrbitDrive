@@ -12,6 +12,19 @@ public partial class TrayFlyout : Window
     {
         InitializeComponent();
         DataContext = viewModel;
+        Motion.Follow(this);
+        var zoom = Appearance.Zoom;
+        if (zoom > 1)
+        {
+            var inner = (UIElement)Content;
+            Content = null;
+            Content = new System.Windows.Controls.Decorator { Child = inner, LayoutTransform = new System.Windows.Media.ScaleTransform(zoom, zoom) };
+            Width *= zoom;
+        }
+        SourceInitialized += (_, _) => Appearance.TryBackdrop(this, transient: true);   // acrylic and rounded corners on Windows 11; a solid colour elsewhere
+        // The mark follows the state the flyout was opened with: moving while sharing is on, still otherwise (the words say the same).
+        if (viewModel is ViewModels.TrayFlyoutViewModel model)
+            Mark.Kind = model.CanTogglePause ? (model.PauseText == "Pause sharing" ? Controls.StatusKind.Good : Controls.StatusKind.Neutral) : Controls.StatusKind.Warning;
         Loaded += (_, _) =>
         {
             var area = SystemParameters.WorkArea;

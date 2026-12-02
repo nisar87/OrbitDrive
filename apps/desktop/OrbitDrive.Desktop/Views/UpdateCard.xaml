@@ -12,10 +12,9 @@
             <TextBlock Text="{Binding Status}" Style="{StaticResource Style.Text.Base}" TextWrapping="Wrap" AutomationProperties.AutomationId="UpdateStatus"/>
             <TextBlock Text="{Binding Notes}" Style="{StaticResource Style.Text.Muted}" TextWrapping="Wrap" AutomationProperties.AutomationId="UpdateNotes"/>
             <StackPanel Orientation="Horizontal" Margin="0,8,0,8">
-                <Button Content="Check for updates" Command="{Binding CheckCommand}" IsEnabled="{Binding CanCheck}" Padding="{StaticResource Inset.Button}"
-                        MinHeight="{StaticResource Size.TouchTarget}" Margin="0,0,8,0" AutomationProperties.AutomationId="CheckUpdateButton"/>
+                <Button Style="{StaticResource Style.Button.Secondary}" Content="Check for updates" Command="{Binding CheckCommand}" IsEnabled="{Binding CanCheck}" Margin="0,0,8,0" AutomationProperties.AutomationId="CheckUpdateButton"/>
                 <Button Content="Update now" Command="{Binding InstallCommand}" IsEnabled="{Binding CanInstall}" Visibility="{Binding ShowInstall, Converter={StaticResource BoolToVisibility}}"
-                        Style="{DynamicResource AccentButtonStyle}" Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}"
+                        Style="{StaticResource Style.Button.Primary}"
                         AutomationProperties.AutomationId="InstallUpdateButton"/>
             </StackPanel>
             <TextBlock Text="{Binding Hint}" Style="{StaticResource Style.Text.Muted}" TextWrapping="Wrap" AutomationProperties.AutomationId="UpdateHint"/>

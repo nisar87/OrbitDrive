@@ -7,6 +7,7 @@
              IsTabStop="False" Focusable="False">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+        <local:WhenPartConverter x:Key="WhenPart"/>
         <Style x:Key="Style.TransferRow" TargetType="ListBoxItem" BasedOn="{StaticResource Style.RowItem}">
             <Setter Property="AutomationProperties.Name" Value="{Binding AutomationName}"/>
         </Style>
@@ -31,7 +32,7 @@
                         <DataTemplate DataType="{x:Type vm:TransferRow}">
                             <StackPanel>
                                 <TextBlock Text="{Binding Name}" Style="{StaticResource Style.Text.Strong}" TextTrimming="CharacterEllipsis"/>
-                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}" IsIndeterminate="{Binding Indeterminate}" Height="4" Margin="0,6,0,4"
+                                <ProgressBar Foreground="{DynamicResource Brand.Accent}" Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}" IsIndeterminate="{Binding Indeterminate}" Height="4" Margin="0,6,0,4"
                                              Visibility="{Binding IsSending, Converter={StaticResource BoolToVisibility}}"/>
                                 <TextBlock Text="{Binding Detail}" Style="{StaticResource Style.Text.Muted}" TextWrapping="Wrap"/>
                             </StackPanel>
@@ -54,42 +55,50 @@
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.AutomationId="HistoryList" AutomationProperties.Name="Activity history" local:ScrollForwarding.Enabled="True">
                     <ListBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:ActivityItem}">
-                            <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock VerticalAlignment="Top" Margin="0,2,0,0">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Style.Text.Icon}">
-                                            <Setter Property="Text" Value="&#xE81C;"/>
-                                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
-                                            <Setter Property="Opacity" Value="{StaticResource Opacity.Muted}"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsProblem}" Value="True">
-                                                    <Setter Property="Text" Value="&#xE7BA;"/>
-                                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}"/>
-                                                    <Setter Property="Opacity" Value="1"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
+                            <Grid MinHeight="40">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="32" Height="32" CornerRadius="16" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{DynamicResource Brand.AccentSoft}"/>
+                                            <Style.Triggers><DataTrigger Binding="{Binding IsProblem}" Value="True"><Setter Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}"/></DataTrigger></Style.Triggers>
                                         </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                                <StackPanel Grid.Column="1">
+                                    </Border.Style>
+                                    <c:Icon IconSize="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <c:Icon.Style>
+                                            <Style TargetType="c:Icon">
+                                                <Setter Property="Kind" Value="Activity"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource Brand.NavSelectedText}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsProblem}" Value="True">
+                                                        <Setter Property="Kind" Value="Warning"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </c:Icon.Style>
+                                    </c:Icon>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Title}" Style="{StaticResource Style.Text.Strong}"/>
-                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Style.Text.Muted}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Detail, Converter={StaticResource WhenPart}, ConverterParameter=rest}" Style="{StaticResource Style.Text.Muted}"/>
                                 </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{Binding Detail, Converter={StaticResource WhenPart}, ConverterParameter=when}" Style="{StaticResource Style.Text.Muted}"
+                                           TextWrapping="NoWrap" VerticalAlignment="Center" Margin="12,0,0,0"/>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                    <Button Content="Copy as text" Command="{Binding CopyCommand}" Padding="{StaticResource Inset.Button}" Margin="0,0,8,0" MinHeight="{StaticResource Size.TouchTarget}"
+                    <Button Style="{StaticResource Style.Button.Secondary}" Content="Copy as text" Command="{Binding CopyCommand}" Margin="0,0,8,0"
                             AutomationProperties.AutomationId="CopyHistoryButton"/>
-                    <Button Content="Clear history" Command="{Binding ClearCommand}" Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}"
+                    <Button Style="{StaticResource Style.Button.Secondary}" Content="Clear history" Command="{Binding ClearCommand}"
                             AutomationProperties.AutomationId="ClearHistoryButton"/>
                 </StackPanel>
                 <TextBlock Text="Only what happened is kept: times, kinds of events, counts and sizes. File names, folder names and people are never saved. The newest 200 entries are shown."
                            Style="{StaticResource Style.Text.Muted}" Margin="0,10,0,0"/>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="&#xE783;" Style="{StaticResource Style.Text.Icon}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Margin="0,2,8,0" VerticalAlignment="Top"/>
+                    <c:Icon Kind="Error" IconSize="18" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Margin="0,2,8,0" VerticalAlignment="Top"/>
                     <TextBlock Text="{Binding Error}" Style="{StaticResource Style.Text.Base}" TextWrapping="Wrap" AutomationProperties.AutomationId="HistoryError"/>
                 </StackPanel>
             </StackPanel>

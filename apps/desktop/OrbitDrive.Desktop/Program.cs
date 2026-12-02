@@ -43,6 +43,7 @@ public static class Program
         // Design tokens and shared component styles (Components.xaml merges Tokens.xaml). Added after the Fluent theme so both are in place before any window.
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/OrbitDrive;component/Theme/Components.xaml", UriKind.Absolute) });
         ThemeChoice = theme switch { "light" => "Light", "dark" => "Dark", _ => "System" };
+        Appearance.Apply(app, theme is "light" or "dark" ? theme : "system");   // brand colours: light, dark or Windows high contrast
 
         var window = new MainWindow(stateDirectory);
         using var show = new EventWaitHandle(false, EventResetMode.AutoReset, showName);

@@ -16,13 +16,12 @@
         <Grid Margin="0,0,0,4">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <TextBlock Text="Shared folders" Style="{StaticResource Style.Text.PageTitle}" AutomationProperties.HeadingLevel="Level1" VerticalAlignment="Center"/>
-            <Button Grid.Column="1" Content="Share a folder…" Command="{Binding ShareFolderCommand}" Style="{DynamicResource AccentButtonStyle}"
-                    Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="ShareFolderButton"/>
+            <Button Grid.Column="1" Content="Share a folder…" Command="{Binding ShareFolderCommand}" Style="{StaticResource Style.Button.Primary}" AutomationProperties.AutomationId="ShareFolderButton"/>
         </Grid>
         <TextBlock Text="Your paired devices can see only the folders listed here. They can look at files and download them, nothing more, unless you allow adding files to a folder. Windows permissions still apply. You can also drag a folder from File Explorer onto this page."
                    Style="{StaticResource Style.Text.PageIntro}" AutomationProperties.AutomationId="RootsIntro"/>
         <StackPanel Orientation="Horizontal" Margin="0,0,0,16" Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
-            <TextBlock Text="&#xE783;" Style="{StaticResource Style.Text.Icon}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Margin="0,2,8,0" VerticalAlignment="Top"/>
+            <c:Icon Kind="Error" IconSize="18" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Margin="0,2,8,0" VerticalAlignment="Top"/>
             <TextBlock Text="{Binding Error}" Style="{StaticResource Style.Text.Base}" TextWrapping="Wrap" AutomationProperties.AutomationId="RootError"/>
         </StackPanel>
 
@@ -31,6 +30,7 @@
                 <TextBlock Text="Shared now" Style="{StaticResource Style.Text.Section}"/>
                 <c:EmptyState Glyph="&#xE8B7;" Title="Nothing is shared yet" TitleAutomationId="RootsEmpty"
                               Message="Your files stay private until you pick a folder. Use Share a folder, or drag a folder here from File Explorer."
+                              ActionText="Share a folder…" ActionCommand="{Binding ShareFolderCommand}" ActionAutomationId="EmptyShareButton"
                               Visibility="{Binding NoFolders, Converter={StaticResource BoolToVisibility}}"/>
                 <ListBox ItemsSource="{Binding Folders}" SelectedItem="{Binding Selected, Mode=TwoWay}" ItemContainerStyle="{StaticResource Style.FolderItem}"
                          Visibility="{Binding HasFolders, Converter={StaticResource BoolToVisibility}}" Background="Transparent" BorderThickness="0"
@@ -40,7 +40,9 @@
                         <DataTemplate DataType="{x:Type vm:FolderItem}">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="&#xE8B7;" Style="{StaticResource Style.Text.Icon}" FontSize="22" VerticalAlignment="Top" Margin="0,2,14,0"/>
+                                <Border Width="36" Height="36" CornerRadius="18" Background="{DynamicResource Brand.AccentSoft}" VerticalAlignment="Top" Margin="0,2,14,0">
+                                    <c:Icon Kind="Folder" IconSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brand.NavSelectedText}"/>
+                                </Border>
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource Style.Text.Strong}" TextTrimming="CharacterEllipsis"/>
                                     <TextBlock Text="{Binding Path}" Style="{StaticResource Style.Text.Muted}" TextWrapping="Wrap"/>
@@ -58,12 +60,9 @@
             <StackPanel>
                 <TextBlock Text="{Binding SelectedHeading}" Style="{StaticResource Style.Text.Section}"/>
                 <WrapPanel>
-                    <Button Content="{Binding UploadsActionText}" Command="{Binding ToggleUploadsCommand}" Padding="{StaticResource Inset.Button}" Margin="0,0,8,8"
-                            MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="ToggleUploadsButton"/>
-                    <Button Content="{Binding HiddenActionText}" Command="{Binding ToggleHiddenCommand}" Padding="{StaticResource Inset.Button}" Margin="0,0,8,8"
-                            MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="ToggleHiddenButton"/>
-                    <Button Content="Stop sharing this folder" Command="{Binding RemoveCommand}" Padding="{StaticResource Inset.Button}" Margin="0,0,8,8"
-                            MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="RemoveRootButton"/>
+                    <Button Style="{StaticResource Style.Button.Secondary}" Content="{Binding UploadsActionText}" Command="{Binding ToggleUploadsCommand}" Margin="0,0,8,8" AutomationProperties.AutomationId="ToggleUploadsButton"/>
+                    <Button Style="{StaticResource Style.Button.Secondary}" Content="{Binding HiddenActionText}" Command="{Binding ToggleHiddenCommand}" Margin="0,0,8,8" AutomationProperties.AutomationId="ToggleHiddenButton"/>
+                    <Button Style="{StaticResource Style.Button.Secondary}" Content="Stop sharing this folder" Command="{Binding RemoveCommand}" Margin="0,0,8,8" AutomationProperties.AutomationId="RemoveRootButton"/>
                 </WrapPanel>
                 <TextBlock Text="Windows system files are never shared. A folder is tied to the disk it is on, so a different disk that gets the same drive letter is not shared."
                            Style="{StaticResource Style.Text.Muted}"/>
@@ -79,10 +78,9 @@
                 <TextBlock Text="Folder path, for example D:\Photos" Style="{StaticResource Style.Text.Muted}" Margin="0,0,0,4"/>
                 <TextBox Text="{Binding NewPath, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="RootPath" AutomationProperties.Name="Folder path" Margin="0,0,0,12"/>
                 <CheckBox Content="Also share hidden files and folders from this folder" IsChecked="{Binding IncludeHidden}" AutomationProperties.AutomationId="NewRootHidden" Margin="0,0,0,12"/>
-                <Button Content="Share this folder" Command="{Binding AddByPathCommand}" HorizontalAlignment="Left" Padding="{StaticResource Inset.Button}"
-                        MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="AddRootButton"/>
+                <Button Style="{StaticResource Style.Button.Secondary}" Content="Share this folder" Command="{Binding AddByPathCommand}" HorizontalAlignment="Left" AutomationProperties.AutomationId="AddRootButton"/>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="&#xE783;" Style="{StaticResource Style.Text.Icon}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Margin="0,2,8,0" VerticalAlignment="Top"/>
+                    <c:Icon Kind="Error" IconSize="18" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Margin="0,2,8,0" VerticalAlignment="Top"/>
                     <TextBlock Text="{Binding Error}" Style="{StaticResource Style.Text.Base}" TextWrapping="Wrap" AutomationProperties.AutomationId="RootFormError"/>
                 </StackPanel>
             </StackPanel>

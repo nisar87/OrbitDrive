@@ -26,8 +26,7 @@
                         <TextBlock Text="Name of this PC, as your phone and browser show it" Style="{StaticResource Style.Text.Muted}" Margin="0,0,0,4"/>
                         <TextBox Text="{Binding PcName, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" Width="320" HorizontalAlignment="Left" AutomationProperties.AutomationId="PcNameBox"
                                  AutomationProperties.Name="PC name" Margin="0,0,0,12"/>
-                        <Button Content="Save name" Command="{Binding SavePcNameCommand}" HorizontalAlignment="Left" Padding="{StaticResource Inset.Button}"
-                                MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="SavePcNameButton"/>
+                        <Button Style="{StaticResource Style.Button.Secondary}" Content="Save name" Command="{Binding SavePcNameCommand}" HorizontalAlignment="Left" AutomationProperties.AutomationId="SavePcNameButton"/>
                         <TextBlock Text="{Binding PcNameError}" Style="{StaticResource Style.Text.Error}" TextWrapping="Wrap" AutomationProperties.AutomationId="PcNameError"/>
                     </StackPanel>
                 </Border>
@@ -37,8 +36,7 @@
                         <TextBlock Text="Quit MyOrbitDrive" Style="{StaticResource Style.Text.Section}"/>
                         <TextBlock Text="Closing this window keeps MyOrbitDrive running in the notification area, so your phone can still reach your shared folders. Quit stops all sharing until you open MyOrbitDrive again."
                                    Style="{StaticResource Style.Text.Muted}" Margin="0,0,0,10" AutomationProperties.AutomationId="CloseHint"/>
-                        <Button Content="Quit MyOrbitDrive" Command="{Binding QuitCommand}" HorizontalAlignment="Left" Padding="{StaticResource Inset.Button}"
-                                MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="QuitButton"/>
+                        <Button Style="{StaticResource Style.Button.Secondary}" Content="Quit MyOrbitDrive" Command="{Binding QuitCommand}" HorizontalAlignment="Left" AutomationProperties.AutomationId="QuitButton"/>
                     </StackPanel>
                 </Border>
                 </StackPanel>
@@ -54,8 +52,7 @@
                         <TextBlock Text="Files sent at the same time (1–16)" Style="{StaticResource Style.Text.Muted}" Margin="0,0,0,4"/>
                         <TextBox Text="{Binding MaxFiles, UpdateSourceTrigger=PropertyChanged}" Width="160" HorizontalAlignment="Left" AutomationProperties.AutomationId="MaxFilesBox"
                                  AutomationProperties.Name="Files sent at the same time" Margin="0,0,0,12"/>
-                        <Button Content="Save limits" Command="{Binding SaveLimitsCommand}" HorizontalAlignment="Left" Padding="{StaticResource Inset.Button}"
-                                MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="SaveLimitsButton"/>
+                        <Button Style="{StaticResource Style.Button.Secondary}" Content="Save limits" Command="{Binding SaveLimitsCommand}" HorizontalAlignment="Left" AutomationProperties.AutomationId="SaveLimitsButton"/>
                         <TextBlock Text="{Binding LimitsError}" Style="{StaticResource Style.Text.Error}" TextWrapping="Wrap" AutomationProperties.AutomationId="LimitsError"/>
                         <CheckBox Content="Pause remote access while this PC is on a metered connection" IsChecked="{Binding PauseOnMetered, Mode=TwoWay}" Margin="0,14,0,0"
                                   AutomationProperties.AutomationId="PauseOnMetered"/>
@@ -71,8 +68,7 @@
                         <CheckBox Content="Show small previews of pictures to my paired devices" IsChecked="{Binding ThumbnailsEnabled, Mode=TwoWay}" IsEnabled="{Binding ThumbnailsAvailable}"
                                   AutomationProperties.AutomationId="ThumbnailsToggle"/>
                         <TextBlock Text="{Binding ThumbnailStatus}" Style="{StaticResource Style.Text.Muted}" Margin="28,2,0,10" AutomationProperties.AutomationId="ThumbnailStatus"/>
-                        <Button Content="Delete stored previews" Command="{Binding ClearThumbnailsCommand}" IsEnabled="{Binding CanClearThumbnails}" HorizontalAlignment="Left"
-                                Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="ClearThumbnailsButton"/>
+                        <Button Style="{StaticResource Style.Button.Secondary}" Content="Delete stored previews" Command="{Binding ClearThumbnailsCommand}" IsEnabled="{Binding CanClearThumbnails}" HorizontalAlignment="Left" AutomationProperties.AutomationId="ClearThumbnailsButton"/>
                         <TextBlock Text="{Binding ThumbnailError}" Style="{StaticResource Style.Text.Error}" TextWrapping="Wrap" AutomationProperties.AutomationId="ThumbnailError"/>
                     </StackPanel>
                 </Border>
@@ -83,9 +79,9 @@
                         <TextBlock Text="Adds your paired devices to the Send to menu in File Explorer, so you can right-click a file and send it to your phone. This window can't tell whether it is on right now, so choose what you want."
                                    Style="{StaticResource Style.Text.Muted}" Margin="0,0,0,10"/>
                         <StackPanel Orientation="Horizontal">
-                            <Button Content="Turn on" Command="{Binding SendToOnCommand}" Padding="{StaticResource Inset.Button}" Margin="0,0,8,0" MinHeight="{StaticResource Size.TouchTarget}"
+                            <Button Style="{StaticResource Style.Button.Secondary}" Content="Turn on" Command="{Binding SendToOnCommand}" Margin="0,0,8,0"
                                     AutomationProperties.AutomationId="SendToOnButton"/>
-                            <Button Content="Turn off" Command="{Binding SendToOffCommand}" Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}"
+                            <Button Style="{StaticResource Style.Button.Secondary}" Content="Turn off" Command="{Binding SendToOffCommand}"
                                     AutomationProperties.AutomationId="SendToOffButton"/>
                         </StackPanel>
                         <TextBlock Text="{Binding SendToStatus}" Style="{StaticResource Style.Text.Base}" Margin="0,8,0,0" TextWrapping="Wrap" AutomationProperties.AutomationId="SendToStatus"/>
@@ -115,8 +111,7 @@
                         <TextBlock Text="The relay is the MyOrbitDrive server that passes files between this PC and your devices. Its address is built into this copy of MyOrbitDrive and cannot be changed here. You can read it under Diagnostics." Style="{StaticResource Style.Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,12" AutomationProperties.AutomationId="RelayFixedNote"/>
                         <TextBlock Text="Web app address used in pairing links (optional, leave empty unless you were told to set it)" Style="{StaticResource Style.Text.Muted}" Margin="0,0,0,4"/>
                         <TextBox Text="{Binding WebOrigin, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WebOriginBox" AutomationProperties.Name="Web app address" Margin="0,0,0,12"/>
-                        <Button Content="Save web app address" Command="{Binding SaveGatewayCommand}" Style="{DynamicResource AccentButtonStyle}" HorizontalAlignment="Left"
-                                Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="SaveGatewayButton"/>
+                        <Button Content="Save web app address" Command="{Binding SaveGatewayCommand}" Style="{StaticResource Style.Button.Primary}" HorizontalAlignment="Left" AutomationProperties.AutomationId="SaveGatewayButton"/>
                         <TextBlock Text="{Binding SettingsError}" Style="{StaticResource Style.Text.Error}" TextWrapping="Wrap" AutomationProperties.AutomationId="SettingsError"/>
                     </StackPanel>
                 </Border>
@@ -136,8 +131,7 @@
                         <TextBlock Text="Relay address (read-only)" Style="{StaticResource Style.Text.Muted}" Margin="0,0,0,2"/>
                         <TextBlock Text="{Binding Gateway, Mode=OneWay}" Style="{StaticResource Style.Text.Base}" TextWrapping="Wrap" Margin="0,0,0,10" AutomationProperties.AutomationId="RelayAddressText" AutomationProperties.Name="Relay address, read-only"/>
                         <TextBlock Text="{Binding Diagnostics}" Style="{StaticResource Style.Text.Base}" TextWrapping="Wrap" AutomationProperties.AutomationId="DiagnosticsText"/>
-                        <Button Content="Copy diagnostics" Command="{Binding CopyDiagnosticsCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="{StaticResource Inset.Button}"
-                                MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="CopyDiagnosticsButton"/>
+                        <Button Style="{StaticResource Style.Button.Secondary}" Content="Copy diagnostics" Command="{Binding CopyDiagnosticsCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.AutomationId="CopyDiagnosticsButton"/>
                         <TextBlock Text="{Binding SettingsError}" Style="{StaticResource Style.Text.Error}" TextWrapping="Wrap" AutomationProperties.AutomationId="DiagnosticsError"/>
                     </StackPanel>
                 </Border>

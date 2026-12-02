@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using OrbitDrive.Desktop.ViewModels;
 
 namespace OrbitDrive.Desktop;
@@ -24,6 +25,10 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         Icon = AppIcon.Image;
         // On a small or highly scaled screen the usual size would not fit: never open larger than the usable area, and never demand more than it has.
+        var zoom = Appearance.Zoom;   // 1 except for the CI screenshots that lay the window out as at 150 % display scaling
+        if (zoom > 1) { Shell.LayoutTransform = new ScaleTransform(zoom, zoom); Width *= zoom; Height *= zoom; MinWidth *= zoom; MinHeight *= zoom; }
+        Motion.Follow(this);
+        SourceInitialized += (_, _) => Appearance.TryBackdrop(this);   // Mica on Windows 11; the solid Brand.Backdrop colour everywhere else
         var area = SystemParameters.WorkArea;
         Width = Math.Min(Width, area.Width); Height = Math.Min(Height, area.Height);
         MinWidth = Math.Min(MinWidth, area.Width); MinHeight = Math.Min(MinHeight, area.Height);
@@ -38,7 +43,7 @@ public sealed partial class MainWindow : Window
             new NavItem("\uE80F", home, "Ctrl+1"), new NavItem("\uE8B7", folders, "Ctrl+2"), new NavItem("\uE8EA", devices, "Ctrl+3"),
             new NavItem("\uE81C", activity, "Ctrl+4"), new NavItem("\uE713", settings, "Ctrl+5")]);
         DataContext = _shell;
-        _shell.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(ShellViewModel.CurrentPage)) PageScroll.ScrollToTop(); };
+        _shell.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(ShellViewModel.CurrentPage)) { PageScroll.ScrollToTop(); EnterPage(); } };
 
         // Keyboard: Ctrl+1..5 jump straight to a section; Tab/arrow keys move through the rest in reading order.
         PreviewKeyDown += (_, e) =>
@@ -51,7 +56,7 @@ public sealed partial class MainWindow : Window
             (Nav.ItemContainerGenerator.ContainerFromIndex(index) as ListBoxItem)?.Focus();
             e.Handled = true;
         };
-        SizeChanged += (_, _) => _shell.IsCompact = ActualWidth < CompactBelow;
+        SizeChanged += (_, _) => _shell.IsCompact = ActualWidth / zoom < CompactBelow;
         Loaded += (_, _) => (Nav.ItemContainerGenerator.ContainerFromIndex(Nav.SelectedIndex) as ListBoxItem)?.Focus();
 
         _tray = new TrayService(Reopen, () => _ = _host.TogglePauseAsync(), () => _ = _host.QuitAsync(), ShowFlyout);
@@ -65,6 +70,18 @@ public sealed partial class MainWindow : Window
             Application.Current.Shutdown();
         };
         _host.Start();
+    }
+
+    /// <summary>A short fade and rise when the page changes. With Windows animation effects off the new page just appears.</summary>
+    private void EnterPage()
+    {
+        PageHost.BeginAnimation(OpacityProperty, null);
+        PageShift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, null);
+        if (!Motion.Enabled) return;
+        var length = (Duration)FindResource("Motion.Page");
+        PageHost.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, length));
+        PageShift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
+            new System.Windows.Media.Animation.DoubleAnimation(10, 0, length) { EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut } });
     }
 
     private string? PickFolder()

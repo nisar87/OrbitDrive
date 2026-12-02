@@ -8,14 +8,19 @@
     <FontFamily x:Key="Font.Text">Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="Font.Display">Segoe UI Variable Display, Segoe UI</FontFamily>
     <FontFamily x:Key="Font.Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <!-- The pairing code: a monospace face so every character has the same width and the groups line up. -->
+    <FontFamily x:Key="Font.Mono">Cascadia Mono, Consolas</FontFamily>
     <sys:Double x:Key="FontSize.Caption">12</sys:Double>
     <sys:Double x:Key="FontSize.Small">13</sys:Double>
     <sys:Double x:Key="FontSize.Body">14</sys:Double>
     <sys:Double x:Key="FontSize.Lead">16</sys:Double>
     <sys:Double x:Key="FontSize.Subtitle">20</sys:Double>
-    <!-- Page titles are 20 (the same as the web console); Title keeps its name so every page follows. -->
-    <sys:Double x:Key="FontSize.Title">20</sys:Double>
-    <sys:Double x:Key="FontSize.Stat">32</sys:Double>
+    <!-- Page titles are 24; Title keeps its name so every page follows. -->
+    <sys:Double x:Key="FontSize.Title">24</sys:Double>
+    <sys:Double x:Key="FontSize.Stat">36</sys:Double>
+    <!-- The one large state on Home ("Sharing is on"). -->
+    <sys:Double x:Key="FontSize.Hero">28</sys:Double>
+    <sys:Double x:Key="FontSize.Code">28</sys:Double>
     <sys:Double x:Key="FontSize.Icon">16</sys:Double>
 
     <!-- Spacing (4 px grid). -->
@@ -27,7 +32,7 @@
     <sys:Double x:Key="Space.XXL">32</sys:Double>
     <Thickness x:Key="Inset.Page">32,24,32,24</Thickness>
     <Thickness x:Key="Inset.PageCompact">16,16,16,16</Thickness>
-    <Thickness x:Key="Inset.Card">20,16,20,16</Thickness>
+    <Thickness x:Key="Inset.Card">20,18,20,18</Thickness>
     <Thickness x:Key="Inset.Pill">10,4,10,4</Thickness>
     <Thickness x:Key="Inset.Button">16,7,16,7</Thickness>
     <Thickness x:Key="Gap.Section">0,0,0,16</Thickness>
@@ -35,18 +40,43 @@
     <Thickness x:Key="Gap.Inline">0,0,8,0</Thickness>
 
     <!-- Shape and layout. -->
-    <CornerRadius x:Key="Radius.Control">4</CornerRadius>
-    <!-- 6, the same as the web console's cards and buttons. -->
-    <CornerRadius x:Key="Radius.Card">6</CornerRadius>
+    <!-- Radii follow the site: 10 for cards, a smaller one for controls. -->
+    <CornerRadius x:Key="Radius.Control">6</CornerRadius>
+    <CornerRadius x:Key="Radius.Card">10</CornerRadius>
     <CornerRadius x:Key="Radius.Pill">12</CornerRadius>
     <sys:Double x:Key="Nav.Width">216</sys:Double>
-    <sys:Double x:Key="Nav.WidthCompact">56</sys:Double>
+    <sys:Double x:Key="Nav.WidthCompact">64</sys:Double>
     <sys:Double x:Key="Size.TouchTarget">34</sys:Double>
     <sys:Double x:Key="Page.MaxWidth">860</sys:Double>
+    <!-- One row height for every list (shared folders, devices, activity). -->
+    <sys:Double x:Key="Size.Row">56</sys:Double>
+    <sys:Double x:Key="Size.Icon">20</sys:Double>
+    <sys:Double x:Key="Size.IconLarge">24</sys:Double>
 
     <!-- Motion. Components check SystemParameters.ClientAreaAnimation, so nothing animates when Windows "Animation effects" is off. -->
     <Duration x:Key="Motion.Fast">0:0:0.15</Duration>
     <Duration x:Key="Motion.Normal">0:0:0.25</Duration>
+    <Duration x:Key="Motion.Page">0:0:0.2</Duration>
+
+    <!-- Brand colours: the site's accent (#005fb8 light, #60cdff dark), neutrals and line colour. These are the light-theme defaults; Appearance.cs replaces them with
+         the dark values, or with system colours in a Windows high-contrast theme, by setting the same keys on the application, so every use is a DynamicResource.
+         Text colours still come from the Fluent theme. -->
+    <SolidColorBrush x:Key="Brand.Accent" Color="#005FB8"/>
+    <SolidColorBrush x:Key="Brand.OnAccent" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Brand.AccentSoft" Color="#1A005FB8"/>
+    <SolidColorBrush x:Key="Brand.Link" Color="#005FB8"/>
+    <SolidColorBrush x:Key="Brand.NavSelectedText" Color="#005FB8"/>
+    <SolidColorBrush x:Key="Brand.Ink" Color="#1A1A1A"/>
+    <!-- The solid colour behind everything when Mica is not available (Windows 10, or Mica switched off). With Mica this is Transparent. -->
+    <SolidColorBrush x:Key="Brand.Backdrop" Color="#F5F5F2"/>
+    <SolidColorBrush x:Key="Brand.Flyout" Color="#F5F5F2"/>
+    <SolidColorBrush x:Key="Brand.Layer" Color="#80FFFFFF"/>
+    <SolidColorBrush x:Key="Brand.Surface" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="Brand.Control" Color="#B3FFFFFF"/>
+    <SolidColorBrush x:Key="Brand.Line" Color="#D8D8D1"/>
+    <SolidColorBrush x:Key="Brand.LineStrong" Color="#B9B9B0"/>
+    <SolidColorBrush x:Key="Brand.Hover" Color="#0F000000"/>
+    <SolidColorBrush x:Key="Brand.Track" Color="#1F000000"/>
 
     <!-- Secondary text. The theme's own secondary brush measured about 3.2:1 on cards in real light-theme screenshots (below the 4.5:1 AA needs for small text),
          so secondary text is the primary brush at this element opacity (about 5.5:1 light, 7:1 dark). Windows high contrast uses full strength (Style.Text.Muted). -->

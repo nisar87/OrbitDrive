@@ -17,36 +17,51 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <TextBlock Text="Devices" Style="{StaticResource Style.Text.PageTitle}" AutomationProperties.HeadingLevel="Level1" VerticalAlignment="Center"/>
             <!-- One main action at a time: while a request waits for an answer, Approve is the main action and pairing is secondary. -->
-            <Button Grid.Column="1" Content="Pair a device" Command="{Binding PairCommand}" Style="{DynamicResource AccentButtonStyle}" Padding="{StaticResource Inset.Button}"
-                    MinHeight="{StaticResource Size.TouchTarget}" Visibility="{Binding NoApproval, Converter={StaticResource BoolToVisibility}}" AutomationProperties.AutomationId="PairButton"/>
-            <Button Grid.Column="1" Content="Pair a device" Command="{Binding PairCommand}" Padding="{StaticResource Inset.Button}"
-                    MinHeight="{StaticResource Size.TouchTarget}" Visibility="{Binding ShowApproval, Converter={StaticResource BoolToVisibility}}" AutomationProperties.AutomationId="PairButton"/>
+            <Button Grid.Column="1" Content="Pair a device" Command="{Binding PairCommand}" Style="{StaticResource Style.Button.Primary}"
+                    Visibility="{Binding NoApproval, Converter={StaticResource BoolToVisibility}}" AutomationProperties.AutomationId="PairButton"/>
+            <Button Grid.Column="1" Content="Pair a device" Command="{Binding PairCommand}" Style="{StaticResource Style.Button.Secondary}"
+                    Visibility="{Binding ShowApproval, Converter={StaticResource BoolToVisibility}}" AutomationProperties.AutomationId="PairButton"/>
         </Grid>
 
         <TextBlock Text="The phones and browsers that can open your shared folders. A new one must be paired here first, and you approve it on this PC." Style="{StaticResource Style.Text.PageIntro}"
                    AutomationProperties.AutomationId="DevicesIntro"/>
 
         <!-- A device is asking to connect: the owner must see the confirmation code before approving. -->
-        <Border Style="{StaticResource Style.Card}" Visibility="{Binding ShowApproval, Converter={StaticResource BoolToVisibility}}" BorderBrush="{DynamicResource SystemFillColorCautionBrush}">
+        <Border Style="{StaticResource Style.Card}" Visibility="{Binding ShowApproval, Converter={StaticResource BoolToVisibility}}" BorderBrush="{DynamicResource SystemFillColorCautionBrush}" BorderThickness="1.5">
             <StackPanel>
-                <TextBlock Text="A device wants to connect" Style="{StaticResource Style.Text.Section}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <c:Icon Kind="Warning" IconSize="22" Foreground="{DynamicResource SystemFillColorCautionBrush}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="A device wants to connect" Style="{StaticResource Style.Text.Section}" Margin="0" VerticalAlignment="Center"/>
+                </StackPanel>
                 <TextBlock Style="{StaticResource Style.Text.Base}" TextWrapping="Wrap" AutomationProperties.AutomationId="ApprovalText">
                     <Run Text="Browser: "/><Run Text="{Binding ApprovalBrowser, Mode=OneWay}" FontWeight="SemiBold"/><LineBreak/>
                     <Run Text="Account: "/><Run Text="{Binding ApprovalAccount, Mode=OneWay}" FontWeight="SemiBold"/><LineBreak/>
                     <Run Text="Web address: "/><Run Text="{Binding ApprovalOrigin, Mode=OneWay}" FontWeight="SemiBold"/><LineBreak/>
-                    <Run Text="Code: "/><Run Text="{Binding ApprovalCode, Mode=OneWay}" FontFamily="{StaticResource Font.Display}" FontSize="26" FontWeight="SemiBold"/>
+                    <Run Text="Code: "/><Run Text="{Binding ApprovalCode, Mode=OneWay}" FontFamily="{StaticResource Font.Mono}" FontSize="{StaticResource FontSize.Code}" FontWeight="SemiBold"/>
                 </TextBlock>
                 <TextBlock Text="Approve only if you started this yourself, the web address above is your own MyOrbitDrive address, and the same code is shown in your browser. Never approve a request you did not start, even if someone asks you to." Style="{StaticResource Style.Text.Muted}" Margin="0,8,0,14"/>
                 <StackPanel Orientation="Horizontal">
-                    <Button Content="Approve" Command="{Binding ApproveCommand}" Style="{DynamicResource AccentButtonStyle}" Padding="{StaticResource Inset.Button}" Margin="0,0,8,0"
-                            MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="ApproveButton"/>
-                    <Button Content="Deny" Command="{Binding DenyCommand}" Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}"
+                    <Button Content="Approve" Command="{Binding ApproveCommand}" Style="{StaticResource Style.Button.Primary}" Margin="0,0,8,0"
+                            AutomationProperties.AutomationId="ApproveButton"/>
+                    <Button Content="Deny" Command="{Binding DenyCommand}" Style="{StaticResource Style.Button.Secondary}"
                             AutomationProperties.AutomationId="DenyButton"/>
                 </StackPanel>
             </StackPanel>
         </Border>
 
-        <!-- Pairing: nothing until the owner asks, then QR + short code + how long it lasts. -->
+        <!-- Pairing success: the same orbit link as the web app, shown for a few seconds after a new device appears. -->
+        <Border x:Name="SuccessPanel" Style="{StaticResource Style.Card}" Visibility="Collapsed" BorderBrush="{DynamicResource SystemFillColorSuccessBrush}">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <c:OrbitLink x:Name="SuccessLink" Width="200" Height="100" Margin="0,0,20,0"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite">
+                    <TextBlock Text="Device paired" Style="{StaticResource Style.Text.Hero}" FontSize="22" AutomationProperties.AutomationId="PairedTitle"/>
+                    <TextBlock Text="It can now open the folders you share, read-only." Style="{StaticResource Style.Text.Muted}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Pairing: nothing until the owner asks, then a large QR code, the code in groups, and a ring that empties as it expires. -->
         <Border Style="{StaticResource Style.Card}">
             <StackPanel>
                 <TextBlock Text="Pair a new device" Style="{StaticResource Style.Text.Section}"/>
@@ -55,22 +70,30 @@
                 <StackPanel Visibility="{Binding HasPairing, Converter={StaticResource BoolToVisibility}}">
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <!-- The bitmap carries its own white quiet zone, so it scans on light and dark themes. -->
-                        <Image Source="{Binding PairQr}" Width="208" Height="208" VerticalAlignment="Top" RenderOptions.BitmapScalingMode="NearestNeighbor"
-                               AutomationProperties.AutomationId="PairQr" AutomationProperties.Name="Pairing QR code"/>
-                        <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
+                        <!-- The bitmap carries its own white quiet zone, so it scans on light and dark themes; the plate keeps it from touching the card edge. -->
+                        <Border Background="White" CornerRadius="{StaticResource Radius.Card}" Padding="4" VerticalAlignment="Top" BorderThickness="1" BorderBrush="{DynamicResource Brand.Line}">
+                            <Image Source="{Binding PairQr}" Width="240" Height="240" RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                   AutomationProperties.AutomationId="PairQr" AutomationProperties.Name="Pairing QR code"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="28,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Or type this code" Style="{StaticResource Style.Text.Muted}"/>
-                            <TextBlock Text="{Binding PairCode}" FontFamily="{StaticResource Font.Display}" FontSize="26" FontWeight="SemiBold" Margin="0,2,0,2"
-                                       AutomationProperties.AutomationId="PairCode"/>
-                            <TextBlock Text="{Binding Expiry}" Style="{StaticResource Style.Text.Strong}" Margin="0,0,0,12" AutomationProperties.AutomationId="PairExpiry"/>
+                            <TextBlock x:Name="CodeText" FontFamily="{StaticResource Font.Mono}" FontSize="{StaticResource FontSize.Code}" FontWeight="SemiBold" Margin="0,4,0,12"
+                                       TextWrapping="Wrap" AutomationProperties.AutomationId="PairCode" AutomationProperties.Name="{Binding PairCode}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                <Grid Width="48" Height="48" Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <c:CountdownRing Expiry="{Binding Expiry}" RingSize="48"/>
+                                    <c:Icon Kind="Clock" IconSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                </Grid>
+                                <TextBlock Text="{Binding Expiry}" Style="{StaticResource Style.Text.Strong}" VerticalAlignment="Center" AutomationProperties.AutomationId="PairExpiry"/>
+                            </StackPanel>
                             <TextBlock Text="Link" Style="{StaticResource Style.Text.Muted}"/>
                             <TextBox Text="{Binding PairLink, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent" Padding="0,2,0,2"
                                      AutomationProperties.AutomationId="PairLink" AutomationProperties.Name="Pairing link"/>
-                            <Button Content="Copy link" Command="{Binding CopyLinkCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="12,5,12,5"
+                            <Button Content="Copy link" Command="{Binding CopyLinkCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" Style="{StaticResource Style.Button.Secondary}"
                                     AutomationProperties.AutomationId="CopyLinkButton"/>
                         </StackPanel>
                     </Grid>
-                    <TextBlock Text="{Binding PairHelp}" Style="{StaticResource Style.Text.Muted}" Margin="0,12,0,0"/>
+                    <TextBlock Text="{Binding PairHelp}" Style="{StaticResource Style.Text.Muted}" Margin="0,14,0,0"/>
                 </StackPanel>
             </StackPanel>
         </Border>
@@ -80,6 +103,7 @@
                 <TextBlock Text="Paired devices" Style="{StaticResource Style.Text.Section}"/>
                 <c:EmptyState Glyph="&#xE8EA;" Title="No devices paired yet" TitleAutomationId="DevicesEmpty"
                               Message="Pair a phone or browser to open your shared folders from anywhere."
+                              ActionText="Pair a device" ActionCommand="{Binding PairCommand}" ActionAutomationId="EmptyPairButton"
                               Visibility="{Binding NoDevices, Converter={StaticResource BoolToVisibility}}"/>
                 <ListBox ItemsSource="{Binding Devices}" SelectedItem="{Binding Selected, Mode=TwoWay}" ItemContainerStyle="{StaticResource Style.DeviceItem}"
                          Visibility="{Binding HasDevices, Converter={StaticResource BoolToVisibility}}" Background="Transparent" BorderThickness="0"
@@ -89,7 +113,9 @@
                         <DataTemplate DataType="{x:Type vm:DeviceItem}">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="&#xE8EA;" Style="{StaticResource Style.Text.Icon}" FontSize="22" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                <Border Width="36" Height="36" CornerRadius="18" Background="{DynamicResource Brand.AccentSoft}" VerticalAlignment="Center" Margin="0,0,14,0">
+                                    <c:Icon Kind="Device" IconSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brand.NavSelectedText}"/>
+                                </Border>
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource Style.Text.Strong}" TextTrimming="CharacterEllipsis"/>
                                     <TextBlock Text="{Binding LastSeenText}" Style="{StaticResource Style.Text.Muted}"/>
@@ -104,14 +130,14 @@
         <Border Style="{StaticResource Style.Card}" Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}">
             <StackPanel>
                 <TextBlock Text="{Binding SelectedHeading}" Style="{StaticResource Style.Text.Section}"/>
-                <Button Content="Remove this device" Command="{Binding RemoveCommand}" HorizontalAlignment="Left" Padding="{StaticResource Inset.Button}"
-                        MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="RevokeDeviceButton"/>
+                <Button Content="Remove this device" Command="{Binding RemoveCommand}" HorizontalAlignment="Left" Style="{StaticResource Style.Button.Secondary}"
+                        AutomationProperties.AutomationId="RevokeDeviceButton"/>
                 <TextBlock Text="The device loses access to your shared folders right away. To use them again it has to be paired again." Style="{StaticResource Style.Text.Muted}" Margin="0,8,0,0"/>
             </StackPanel>
         </Border>
 
         <StackPanel Orientation="Horizontal" Margin="0,0,0,16" Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
-            <TextBlock Text="&#xE783;" Style="{StaticResource Style.Text.Icon}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Margin="0,2,8,0" VerticalAlignment="Top"/>
+            <c:Icon Kind="Error" IconSize="18" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Margin="0,2,8,0" VerticalAlignment="Top"/>
             <TextBlock Text="{Binding Error}" Style="{StaticResource Style.Text.Base}" TextWrapping="Wrap" AutomationProperties.AutomationId="DeviceError"/>
         </StackPanel>
     </StackPanel>

@@ -8,8 +8,9 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
         <local:InvertedBoolToVisibility x:Key="InvertedBool"/>
-        <Style x:Key="Style.Glyph.Status" TargetType="TextBlock" BasedOn="{StaticResource Style.Text.Icon}">
-            <Setter Property="FontSize" Value="24"/>
+        <local:WhenPartConverter x:Key="WhenPart"/>
+        <!-- The status glyph beside the headline: colour follows the state, and the glyph and the words say the same thing. -->
+        <Style x:Key="Style.Icon.Status" TargetType="c:Icon">
             <Setter Property="Foreground" Value="{DynamicResource SystemFillColorNeutralBrush}"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Kind}" Value="Good"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}"/></DataTrigger>
@@ -23,36 +24,34 @@
         <TextBlock Text="Home" Style="{StaticResource Style.Text.PageTitle}" AutomationProperties.HeadingLevel="Level1"/>
         <TextBlock Text="Whether your folders can be reached from your phone right now, and anything that needs you." Style="{StaticResource Style.Text.PageIntro}"/>
 
-        <!-- 1. Is sharing on, paused or broken, and the one button that fixes it. -->
-        <Border Style="{StaticResource Style.Card}">
+        <!-- 1. The hero: is sharing on, paused or broken, in one large line, with the orbit mark moving only while it is on, and the one button that fixes it. -->
+        <Border Style="{StaticResource Style.Card}" Padding="28,24,28,24">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Grid Grid.Column="0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="{Binding StatusGlyph}" Style="{StaticResource Style.Glyph.Status}" VerticalAlignment="Top" Margin="0,3,12,0"/>
-                    <StackPanel Grid.Column="1">
-                        <TextBlock Text="{Binding Headline}" FontFamily="{StaticResource Font.Display}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"
+                <c:OrbitMark Grid.Column="0" Kind="{Binding Kind}" Width="112" Height="112" VerticalAlignment="Top" Margin="0,0,28,0"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <c:Icon Grid.Column="0" Kind="{Binding StatusGlyph}" IconSize="28" Style="{StaticResource Style.Icon.Status}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock x:Name="HeroText" Grid.Column="1" Text="{Binding Headline}" Style="{StaticResource Style.Text.Hero}" VerticalAlignment="Center"
                                    AutomationProperties.AutomationId="StateText"/>
-                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Style.Text.Muted}" Margin="0,4,0,0" AutomationProperties.AutomationId="StateDetail"/>
+                    </Grid>
+                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Style.Text.Muted}" Margin="0,6,0,0" AutomationProperties.AutomationId="StateDetail"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button Content="Pause sharing" Command="{Binding PauseCommand}" Visibility="{Binding ShowPause, Converter={StaticResource BoolToVisibility}}"
+                                Style="{StaticResource Style.Button.Secondary}" AutomationProperties.AutomationId="PauseButton"/>
+                        <Button Content="Resume sharing" Command="{Binding ResumeCommand}" Visibility="{Binding ShowResume, Converter={StaticResource BoolToVisibility}}"
+                                Style="{StaticResource Style.Button.Primary}" AutomationProperties.AutomationId="PauseButton"/>
+                        <Button Content="Start MyOrbitDrive" Command="{Binding StartCommand}" Visibility="{Binding ShowStart, Converter={StaticResource BoolToVisibility}}"
+                                Style="{StaticResource Style.Button.Primary}" AutomationProperties.AutomationId="StartAgentButton"/>
+                        <Button Content="Open Settings" Command="{Binding SetUpCommand}" Visibility="{Binding ShowSetUp, Converter={StaticResource BoolToVisibility}}"
+                                Style="{StaticResource Style.Button.Primary}" AutomationProperties.AutomationId="SetUpConnectionButton"/>
+                        <Button Content="Open updates" Command="{Binding OpenUpdatesCommand}" Visibility="{Binding ShowUpdates, Converter={StaticResource BoolToVisibility}}"
+                                Style="{StaticResource Style.Button.Primary}" AutomationProperties.AutomationId="OpenUpdatesButton"/>
                     </StackPanel>
-                </Grid>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                    <Button Content="Pause sharing" Command="{Binding PauseCommand}" Visibility="{Binding ShowPause, Converter={StaticResource BoolToVisibility}}"
-                            Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="PauseButton"/>
-                    <Button Content="Resume sharing" Command="{Binding ResumeCommand}" Visibility="{Binding ShowResume, Converter={StaticResource BoolToVisibility}}"
-                            Style="{DynamicResource AccentButtonStyle}" Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="PauseButton"/>
-                    <Button Content="Start MyOrbitDrive" Command="{Binding StartCommand}" Visibility="{Binding ShowStart, Converter={StaticResource BoolToVisibility}}"
-                            Style="{DynamicResource AccentButtonStyle}" Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="StartAgentButton"/>
-                    <Button Content="Open Settings" Command="{Binding SetUpCommand}" Visibility="{Binding ShowSetUp, Converter={StaticResource BoolToVisibility}}"
-                            Style="{DynamicResource AccentButtonStyle}" Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="SetUpConnectionButton"/>
-                    <Button Content="Open updates" Command="{Binding OpenUpdatesCommand}" Visibility="{Binding ShowUpdates, Converter={StaticResource BoolToVisibility}}"
-                            Style="{DynamicResource AccentButtonStyle}" Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="OpenUpdatesButton"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -70,58 +69,74 @@
         <TextBlock Text="Nothing is waiting for you." Style="{StaticResource Style.Text.Muted}" Margin="2,0,0,16" AutomationProperties.AutomationId="AllClearText"
                    Visibility="{Binding AllClear, Converter={StaticResource BoolToVisibility}}"/>
 
-        <!-- 2. First run: a folder shared and a device paired, in that order. Shown only while a step is open. -->
-        <Border Style="{StaticResource Style.Card}" Visibility="{Binding ShowGetStarted, Converter={StaticResource BoolToVisibility}}">
+        <!-- 2. First run: a short checklist, a folder shared and a device paired, in that order. It is shown only while a step is open and goes away when both are done. -->
+        <Border Style="{StaticResource Style.Card}" Padding="20,16,20,8" Visibility="{Binding ShowGetStarted, Converter={StaticResource BoolToVisibility}}">
             <StackPanel>
                 <TextBlock Text="Get started" Style="{StaticResource Style.Text.Section}" Margin="0,0,0,2" AutomationProperties.AutomationId="GetStartedTitle"/>
-                <TextBlock Text="Two steps, about a minute, and your phone can open your files." Style="{StaticResource Style.Text.Muted}" Margin="0,0,0,14"/>
-                <Grid Margin="0,0,0,12">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="32"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="1" Style="{StaticResource Style.Text.Strong}" VerticalAlignment="Center" Visibility="{Binding Step1Next, Converter={StaticResource BoolToVisibility}}"/>
-                    <TextBlock Grid.Column="0" Text="&#xE73E;" Style="{StaticResource Style.Text.Icon}" Foreground="{DynamicResource SystemFillColorSuccessBrush}"
-                               Visibility="{Binding Step1Done, Converter={StaticResource BoolToVisibility}}"/>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="Two steps, about a minute, and your phone can open your files." Style="{StaticResource Style.Text.Muted}" Margin="0,0,0,10"/>
+                <Grid MinHeight="{StaticResource Size.Row}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="26" Height="26" CornerRadius="13" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="1.5" BorderBrush="{DynamicResource Brand.LineStrong}"
+                            Visibility="{Binding Step1Next, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="1" Style="{StaticResource Style.Text.Strong}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border Grid.Column="0" Width="26" Height="26" CornerRadius="13" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SystemFillColorSuccessBrush}"
+                            Visibility="{Binding Step1Done, Converter={StaticResource BoolToVisibility}}">
+                        <c:Icon Kind="Check" IconSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brand.OnAccent}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,8,0,8">
                         <TextBlock Text="Choose a folder to share" Style="{StaticResource Style.Text.Strong}"/>
                         <TextBlock Text="Only folders you pick are visible to your devices. They can look and download, nothing more." Style="{StaticResource Style.Text.Muted}"/>
                     </StackPanel>
-                    <Button Grid.Column="2" Content="Share a folder" Command="{Binding ShareFolderCommand}" Style="{DynamicResource AccentButtonStyle}" Margin="16,0,0,0"
-                            Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}" Visibility="{Binding Step1Next, Converter={StaticResource BoolToVisibility}}"
-                            AutomationProperties.AutomationId="GetStartedShareButton"/>
+                    <Button Grid.Column="2" Content="Share a folder" Command="{Binding ShareFolderCommand}" Style="{StaticResource Style.Button.Primary}" Margin="16,0,0,0"
+                            VerticalAlignment="Center" Visibility="{Binding Step1Next, Converter={StaticResource BoolToVisibility}}" AutomationProperties.AutomationId="GetStartedShareButton"/>
                 </Grid>
-                <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="32"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="2" Style="{StaticResource Style.Text.Strong}" VerticalAlignment="Center" Visibility="{Binding Step2Done, Converter={StaticResource InvertedBool}}"/>
-                    <TextBlock Grid.Column="0" Text="&#xE73E;" Style="{StaticResource Style.Text.Icon}" Foreground="{DynamicResource SystemFillColorSuccessBrush}"
-                               Visibility="{Binding Step2Done, Converter={StaticResource BoolToVisibility}}"/>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brand.Line}"/>
+                <Grid MinHeight="{StaticResource Size.Row}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="26" Height="26" CornerRadius="13" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="1.5" BorderBrush="{DynamicResource Brand.LineStrong}"
+                            Visibility="{Binding Step2Done, Converter={StaticResource InvertedBool}}">
+                        <TextBlock Text="2" Style="{StaticResource Style.Text.Strong}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border Grid.Column="0" Width="26" Height="26" CornerRadius="13" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SystemFillColorSuccessBrush}"
+                            Visibility="{Binding Step2Done, Converter={StaticResource BoolToVisibility}}">
+                        <c:Icon Kind="Check" IconSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brand.OnAccent}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,8,0,8">
                         <TextBlock Text="Pair your phone or browser" Style="{StaticResource Style.Text.Strong}"/>
                         <TextBlock Text="Scan a code on this screen, then approve the request here." Style="{StaticResource Style.Text.Muted}"/>
                     </StackPanel>
-                    <Button Grid.Column="2" Content="Pair a device" Command="{Binding PairCommand}" Style="{DynamicResource AccentButtonStyle}" Margin="16,0,0,0"
-                            Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}" Visibility="{Binding Step2Next, Converter={StaticResource BoolToVisibility}}"
-                            AutomationProperties.AutomationId="GetStartedPairButton"/>
-                    <Button Grid.Column="2" Content="Pair a device" Command="{Binding PairCommand}" Margin="16,0,0,0"
-                            Padding="{StaticResource Inset.Button}" MinHeight="{StaticResource Size.TouchTarget}" Visibility="{Binding Step2Later, Converter={StaticResource BoolToVisibility}}"
-                            AutomationProperties.AutomationId="GetStartedPairLaterButton"/>
+                    <Button Grid.Column="2" Content="Pair a device" Command="{Binding PairCommand}" Style="{StaticResource Style.Button.Primary}" Margin="16,0,0,0"
+                            VerticalAlignment="Center" Visibility="{Binding Step2Next, Converter={StaticResource BoolToVisibility}}" AutomationProperties.AutomationId="GetStartedPairButton"/>
+                    <Button Grid.Column="2" Content="Pair a device" Command="{Binding PairCommand}" Style="{StaticResource Style.Button.Secondary}" Margin="16,0,0,0"
+                            VerticalAlignment="Center" Visibility="{Binding Step2Later, Converter={StaticResource BoolToVisibility}}" AutomationProperties.AutomationId="GetStartedPairLaterButton"/>
                 </Grid>
             </StackPanel>
         </Border>
 
-        <!-- 3. At a glance. -->
+        <!-- 3. At a glance: two counters, each a button to its page. -->
         <UniformGrid Columns="2" Margin="0,0,-12,16">
-            <Button Command="{Binding OpenFoldersCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="20,14,20,14" Margin="0,0,12,0"
+            <Button Command="{Binding OpenFoldersCommand}" Style="{StaticResource Style.Button.Tile}" HorizontalAlignment="Stretch" Margin="0,0,12,0"
                     AutomationProperties.AutomationId="FoldersTile" AutomationProperties.Name="{Binding FoldersTileName}">
-                <StackPanel>
-                    <TextBlock Text="{Binding FoldersTile}" FontFamily="{StaticResource Font.Display}" FontSize="{StaticResource FontSize.Stat}" FontWeight="SemiBold"/>
-                    <TextBlock Text="Shared folders" Style="{StaticResource Style.Text.Muted}"/>
-                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{Binding FoldersTile}" Style="{StaticResource Style.Text.Stat}"/>
+                        <TextBlock Text="Shared folders" Style="{StaticResource Style.Text.Muted}"/>
+                    </StackPanel>
+                    <c:Icon Grid.Column="1" Kind="Folder" IconSize="24" VerticalAlignment="Top" Foreground="{DynamicResource Brand.Accent}"/>
+                </Grid>
             </Button>
-            <Button Command="{Binding OpenDevicesCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="20,14,20,14" Margin="0,0,12,0"
+            <Button Command="{Binding OpenDevicesCommand}" Style="{StaticResource Style.Button.Tile}" HorizontalAlignment="Stretch" Margin="0,0,12,0"
                     AutomationProperties.AutomationId="DevicesTile" AutomationProperties.Name="{Binding DevicesTileName}">
-                <StackPanel>
-                    <TextBlock Text="{Binding DevicesTile}" FontFamily="{StaticResource Font.Display}" FontSize="{StaticResource FontSize.Stat}" FontWeight="SemiBold"/>
-                    <TextBlock Text="Paired devices" Style="{StaticResource Style.Text.Muted}"/>
-                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{Binding DevicesTile}" Style="{StaticResource Style.Text.Stat}"/>
+                        <TextBlock Text="Paired devices" Style="{StaticResource Style.Text.Muted}"/>
+                    </StackPanel>
+                    <c:Icon Grid.Column="1" Kind="Device" IconSize="24" VerticalAlignment="Top" Foreground="{DynamicResource Brand.Accent}"/>
+                </Grid>
             </Button>
         </UniformGrid>
 
@@ -135,7 +150,7 @@
                             <StackPanel Margin="0,0,0,12" AutomationProperties.Name="{Binding Summary}">
                                 <TextBlock Text="{Binding Name}" Style="{StaticResource Style.Text.Strong}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                 <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}" IsIndeterminate="{Binding Indeterminate}" Height="4" Margin="0,6,0,4"
-                                             AutomationProperties.Name="{Binding Summary}"/>
+                                             Foreground="{DynamicResource Brand.Accent}" AutomationProperties.Name="{Binding Summary}"/>
                                 <TextBlock Text="{Binding Detail}" Style="{StaticResource Style.Text.Muted}"/>
                             </StackPanel>
                         </DataTemplate>
@@ -145,39 +160,48 @@
             </StackPanel>
         </Border>
 
-        <!-- 5. What happened lately: kinds of events, counts and sizes only. -->
+        <!-- 5. What happened lately: kinds of events, counts and sizes only. The time sits in its own column. -->
         <Border Style="{StaticResource Style.Card}">
             <StackPanel>
                 <Grid Margin="0,0,0,6">
                     <TextBlock Text="Recent activity" Style="{StaticResource Style.Text.Section}" Margin="0" VerticalAlignment="Center"/>
-                    <Button Content="See all activity" Command="{Binding SeeAllActivityCommand}" HorizontalAlignment="Right" Padding="12,5,12,5"
+                    <Button Content="See all activity" Command="{Binding SeeAllActivityCommand}" HorizontalAlignment="Right" Style="{StaticResource Style.Button.Quiet}"
                             AutomationProperties.AutomationId="SeeAllActivityButton"/>
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Recent}" Focusable="False" AutomationProperties.AutomationId="HomeRecentList"
                               Visibility="{Binding HasRecent, Converter={StaticResource BoolToVisibility}}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:ActivityItem}">
-                            <Grid Margin="0,6,0,6" AutomationProperties.Name="{Binding Summary}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" VerticalAlignment="Top" Margin="0,2,0,0">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Style.Text.Icon}">
-                                            <Setter Property="Text" Value="&#xE81C;"/>
-                                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
-        <Setter Property="Opacity" Value="{StaticResource Opacity.Muted}"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsProblem}" Value="True">
-                                                    <Setter Property="Text" Value="&#xE7BA;"/>
-                                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
+                            <Grid MinHeight="48" Margin="0,2,0,2" AutomationProperties.Name="{Binding Summary}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="32" Height="32" CornerRadius="16" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{DynamicResource Brand.AccentSoft}"/>
+                                            <Style.Triggers><DataTrigger Binding="{Binding IsProblem}" Value="True"><Setter Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}"/></DataTrigger></Style.Triggers>
                                         </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                                <StackPanel Grid.Column="1">
+                                    </Border.Style>
+                                    <c:Icon IconSize="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <c:Icon.Style>
+                                            <Style TargetType="c:Icon">
+                                                <Setter Property="Kind" Value="Activity"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource Brand.NavSelectedText}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsProblem}" Value="True">
+                                                        <Setter Property="Kind" Value="Warning"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </c:Icon.Style>
+                                    </c:Icon>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Title}" Style="{StaticResource Style.Text.Strong}"/>
-                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Style.Text.Muted}"/>
+                                    <TextBlock Text="{Binding Detail, Converter={StaticResource WhenPart}, ConverterParameter=rest}" Style="{StaticResource Style.Text.Muted}"/>
                                 </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{Binding Detail, Converter={StaticResource WhenPart}, ConverterParameter=when}" Style="{StaticResource Style.Text.Muted}"
+                                           TextWrapping="NoWrap" VerticalAlignment="Center" Margin="12,0,0,0"/>
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

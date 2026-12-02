@@ -1,18 +1,29 @@
 <Window x:Class="OrbitDrive.Desktop.Views.TrayFlyout"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="300" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" ShowActivated="True"
-        AllowsTransparency="False" AutomationProperties.Name="MyOrbitDrive quick menu">
-    <Border BorderThickness="1" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" Padding="16">
+        xmlns:c="clr-namespace:OrbitDrive.Desktop.Controls"
+        Width="328" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" ShowActivated="True"
+        AllowsTransparency="False" Background="{DynamicResource Brand.Flyout}" AutomationProperties.Name="MyOrbitDrive quick menu">
+    <!-- Status, pause or resume, and open, in one glance. The orbit mark moves only while sharing is on. -->
+    <Border BorderThickness="1" BorderBrush="{DynamicResource Brand.Line}" Padding="16,16,16,12">
         <StackPanel>
-            <TextBlock Text="{Binding Title}" Style="{StaticResource Style.Text.Strong}" AutomationProperties.AutomationId="FlyoutTitle"/>
-            <TextBlock Text="{Binding Detail}" Style="{StaticResource Style.Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,12" AutomationProperties.AutomationId="FlyoutDetail"/>
-            <Button Content="Open MyOrbitDrive" Command="{Binding OpenCommand}" Style="{DynamicResource AccentButtonStyle}" HorizontalAlignment="Stretch"
-                    MinHeight="{StaticResource Size.TouchTarget}" Margin="0,0,0,8" AutomationProperties.AutomationId="FlyoutOpen"/>
-            <Button Content="{Binding PauseText}" Command="{Binding PauseCommand}" IsEnabled="{Binding CanTogglePause}" HorizontalAlignment="Stretch"
-                    MinHeight="{StaticResource Size.TouchTarget}" Margin="0,0,0,8" AutomationProperties.AutomationId="FlyoutPause"/>
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <c:OrbitMark x:Name="Mark" Width="56" Height="56" VerticalAlignment="Top" Margin="0,0,14,0"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource Style.Text.Hero}" FontSize="{StaticResource FontSize.Subtitle}" AutomationProperties.AutomationId="FlyoutTitle"/>
+                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Style.Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0" AutomationProperties.AutomationId="FlyoutDetail"/>
+                </StackPanel>
+            </Grid>
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="{Binding PauseText}" Command="{Binding PauseCommand}" IsEnabled="{Binding CanTogglePause}" HorizontalAlignment="Stretch"
+                        Style="{StaticResource Style.Button.Secondary}" AutomationProperties.AutomationId="FlyoutPause"/>
+                <Button Grid.Column="2" Content="Open MyOrbitDrive" Command="{Binding OpenCommand}" HorizontalAlignment="Stretch"
+                        Style="{StaticResource Style.Button.Primary}" AutomationProperties.AutomationId="FlyoutOpen"/>
+            </Grid>
             <Button Content="Quit MyOrbitDrive (stops remote access)" Command="{Binding QuitCommand}" HorizontalAlignment="Stretch"
-                    MinHeight="{StaticResource Size.TouchTarget}" AutomationProperties.AutomationId="FlyoutQuit"/>
+                    Style="{StaticResource Style.Button.Quiet}" AutomationProperties.AutomationId="FlyoutQuit"/>
         </StackPanel>
     </Border>
 </Window>

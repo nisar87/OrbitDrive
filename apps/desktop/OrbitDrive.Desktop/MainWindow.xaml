@@ -4,8 +4,9 @@
         xmlns:local="clr-namespace:OrbitDrive.Desktop"
         xmlns:vm="clr-namespace:OrbitDrive.Desktop.ViewModels"
         xmlns:views="clr-namespace:OrbitDrive.Desktop.Views"
+        xmlns:c="clr-namespace:OrbitDrive.Desktop.Controls"
         Title="MyOrbitDrive" Width="980" Height="680" MinWidth="680" MinHeight="480" WindowStartupLocation="CenterScreen"
-        FontFamily="{StaticResource Font.Text}" UseLayoutRounding="True"
+        FontFamily="{StaticResource Font.Text}" UseLayoutRounding="True" Background="{DynamicResource Brand.Backdrop}"
         AutomationProperties.AutomationId="OrbitDriveMainWindow">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
@@ -25,18 +26,18 @@
             <views:SettingsPage/>
         </DataTemplate>
     </Window.Resources>
-    <Grid>
+    <!-- Mica (Windows 11) shows through the window and the navigation; the page sits on a lighter layer. Without Mica Brand.Backdrop is a solid colour. -->
+    <Grid x:Name="Shell">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="{Binding NavColumnWidth}"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Padding="8,16,8,16" BorderThickness="0,0,1,0"
-                Background="{DynamicResource LayerFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+        <Border Grid.Column="0" Padding="8,16,8,16" Background="Transparent">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,4,0,18">
                     <Image Source="{x:Static local:AppIcon.Image}" Width="24" Height="24" Margin="0,0,10,0"/>
-                    <TextBlock Text="MyOrbitDrive" FontSize="{StaticResource FontSize.Lead}" FontWeight="SemiBold" VerticalAlignment="Center"
+                    <TextBlock Text="MyOrbitDrive" FontFamily="{StaticResource Font.Display}" FontSize="{StaticResource FontSize.Lead}" FontWeight="SemiBold" VerticalAlignment="Center"
                                Visibility="{Binding ShowLabels, Converter={StaticResource BoolToVisibility}}"/>
                 </StackPanel>
                 <ListBox x:Name="Nav" ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav}"
@@ -46,8 +47,8 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:NavItem}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding Glyph}" Style="{StaticResource Style.Text.Icon}" Width="30"/>
-                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center"
+                                <c:Icon Kind="{Binding Glyph}" IconSize="{StaticResource Size.Icon}"/>
+                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" Margin="12,0,0,0"
                                            Visibility="{Binding DataContext.ShowLabels, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
                             </StackPanel>
                         </DataTemplate>
@@ -56,10 +57,14 @@
             </DockPanel>
         </Border>
 
-        <!-- Every page sits inside this scroller, so a page taller than the window can always be scrolled (wheel, scroll bar, or Tab moving into view). -->
-        <ScrollViewer x:Name="PageScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="{Binding PagePadding}"
-                      AutomationProperties.AutomationId="PageScroll" AutomationProperties.Name="Page">
-            <ContentControl Content="{Binding CurrentPage}" Focusable="False" IsTabStop="False"/>
-        </ScrollViewer>
+        <Border Grid.Column="1" Background="{DynamicResource Brand.Layer}" BorderBrush="{DynamicResource Brand.Line}" BorderThickness="1,1,0,0" CornerRadius="8,0,0,0">
+            <!-- Every page sits inside this scroller, so a page taller than the window can always be scrolled (wheel, scroll bar, or Tab moving into view). -->
+            <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="{Binding PagePadding}"
+                          AutomationProperties.AutomationId="PageScroll" AutomationProperties.Name="Page">
+                <ContentControl x:Name="PageHost" Content="{Binding CurrentPage}" Focusable="False" IsTabStop="False">
+                    <ContentControl.RenderTransform><TranslateTransform x:Name="PageShift"/></ContentControl.RenderTransform>
+                </ContentControl>
+            </ScrollViewer>
+        </Border>
     </Grid>
 </Window>
