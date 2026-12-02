@@ -234,7 +234,7 @@ test('demo explorer: click folders, sort, switch views, preview a picture and a 
   await demo.locator('.d-tile', { hasText: 'Sunrise' }).click();
   await expect(demo.locator('.d-prev')).toBeVisible();
   await expect(demo.locator('.d-prev img')).toHaveAttribute('src', 'assets/shots/desktop-07-preview-image.webp');
-  expect(await demo.locator('.d-prev img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+  await expect.poll(() => demo.locator('.d-prev img').evaluate((i) => i.complete && i.naturalWidth > 0), { message: 'the preview picture loads' }).toBe(true);   // wait for the load; a one-off read raced it on slow runners
   await page.keyboard.press('Escape'); await expect(demo.locator('.d-prev')).toBeHidden();
   await expect(demo.locator('.d-tile', { hasText: 'Sunrise' })).toBeFocused();
   // PDF preview
