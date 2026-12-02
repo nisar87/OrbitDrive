@@ -1,5 +1,5 @@
 using System.Windows;
-using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -35,7 +35,6 @@ public sealed class OrbitMark : UserControl
     public OrbitMark()
     {
         IsTabStop = false; Focusable = false; IsHitTestVisible = false;
-        AutomationProperties.SetAccessibilityView(this, System.Windows.Automation.Peers.AccessibilityView.Raw);
         Width = 112; Height = 112;
 
         _back.Data = Geometry.Parse("M7 32A25 13 0 0 1 57 32");
@@ -98,4 +97,7 @@ public sealed class OrbitMark : UserControl
         _dotMove.Matrix = new Matrix(1, 0, 0, 1, Rest.X, Rest.Y);
         _running = false;
     }
+
+    /// <summary>No automation peer: this is decoration, so screen readers and UI Automation skip it. The status text beside it is what they read.</summary>
+    protected override AutomationPeer? OnCreateAutomationPeer() => null;
 }

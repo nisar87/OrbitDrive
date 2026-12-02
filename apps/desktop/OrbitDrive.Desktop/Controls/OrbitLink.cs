@@ -1,5 +1,5 @@
 using System.Windows;
-using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -28,7 +28,6 @@ public sealed class OrbitLink : UserControl
     public OrbitLink()
     {
         IsTabStop = false; Focusable = false; IsHitTestVisible = false;
-        AutomationProperties.SetAccessibilityView(this, System.Windows.Automation.Peers.AccessibilityView.Raw);
         Width = 220; Height = 110;
 
         var canvas = new Canvas { Width = 220, Height = 110 };
@@ -124,4 +123,7 @@ public sealed class OrbitLink : UserControl
         var checkUnits = _checkLength / CheckWidth + 1;
         _check.BeginAnimation(Shape.StrokeDashOffsetProperty, new DoubleAnimation(checkUnits, 0, TimeSpan.FromSeconds(0.35)) { BeginTime = TimeSpan.FromSeconds(1.0), FillBehavior = FillBehavior.HoldEnd });
     }
+
+    /// <summary>No automation peer: this is decoration, so screen readers and UI Automation skip it. The status text beside it is what they read.</summary>
+    protected override AutomationPeer? OnCreateAutomationPeer() => null;
 }

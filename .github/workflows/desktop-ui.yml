@@ -26,7 +26,7 @@ jobs:
         run: |
           $env:ORBITDRIVE_THUMBNAIL_HELPER = (Get-ChildItem apps/desktop/OrbitDrive.ThumbnailHelper/bin/Release -Recurse -Filter OrbitDrive.ThumbnailHelper.exe | Select-Object -First 1).FullName
           if (-not $env:ORBITDRIVE_THUMBNAIL_HELPER) { throw 'the preview helper was not built' }
-          ./scripts/desktop-ui-test.ps1 -Exe "apps/desktop/OrbitDrive.Desktop/bin/Release/net10.0-windows10.0.19041.0/OrbitDrive.exe" -GatewayDll "services/gateway/OrbitDrive.Gateway/bin/Release/net10.0/OrbitDrive.Gateway.dll" -OutDir artifacts
+          ./scripts/desktop-ui-test.ps1 -Exe "apps/desktop/OrbitDrive.Desktop/bin/Release/net10.0-windows10.0.19041.0/OrbitDrive.exe" -GatewayDll "services/gateway/OrbitDrive.Gateway/bin/Release/net10.0/OrbitDrive.Gateway.dll" -OutDir artifacts -Prefix light-100
       - name: Local control pipe is closed to a different Windows user (throwaway account, real agent)
         shell: powershell
         run: |
@@ -48,5 +48,46 @@ jobs:
         if: always()
         with:
           name: owner-console-ui
+          path: artifacts/
+          retention-days: 14
+
+  # Screenshots of the real console in other themes and layouts, for design review. Runs only on the desktop design branches (feature/desktop-*) and by hand,
+  # so ordinary pushes do not pay for it. These are GitHub Windows Server runner pictures, not a Windows 11 desktop: no Mica, no real display scaling
+  # (150 percent is a layout scale set by ORBITDRIVE_UI_ZOOM), and the high-contrast run is best effort.
+  captures:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'feature/desktop-')
+    runs-on: windows-2025
+    timeout-minutes: 30
+    continue-on-error: ${{ matrix.optional }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { variant: dark-100, theme: dark, zoom: '', contrast: false, optional: false }
+          - { variant: light-150, theme: light, zoom: '1.5', contrast: false, optional: false }
+          - { variant: dark-150, theme: dark, zoom: '1.5', contrast: false, optional: false }
+          - { variant: highcontrast-100, theme: system, zoom: '', contrast: true, optional: true }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build apps/desktop/OrbitDrive.Desktop -c Release
+      - run: dotnet build services/gateway/OrbitDrive.Gateway -c Release
+      - run: dotnet build apps/desktop/OrbitDrive.ThumbnailHelper -c Release
+      - name: Drive the console and photograph every page (${{ matrix.variant }})
+        shell: powershell
+        env:
+          ORBITDRIVE_UI_ZOOM: ${{ matrix.zoom }}
+        run: |
+          $env:ORBITDRIVE_THUMBNAIL_HELPER = (Get-ChildItem apps/desktop/OrbitDrive.ThumbnailHelper/bin/Release -Recurse -Filter OrbitDrive.ThumbnailHelper.exe | Select-Object -First 1).FullName
+          if (-not $env:ORBITDRIVE_UI_ZOOM) { Remove-Item Env:ORBITDRIVE_UI_ZOOM -ErrorAction SilentlyContinue }
+          $extra = @{}
+          if ('${{ matrix.contrast }}' -eq 'true') { $extra['HighContrast'] = $true }
+          ./scripts/desktop-ui-test.ps1 -Exe "apps/desktop/OrbitDrive.Desktop/bin/Release/net10.0-windows10.0.19041.0/OrbitDrive.exe" -GatewayDll "services/gateway/OrbitDrive.Gateway/bin/Release/net10.0/OrbitDrive.Gateway.dll" -OutDir artifacts -Theme '${{ matrix.theme }}' -Prefix '${{ matrix.variant }}' @extra
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ui-${{ matrix.variant }}
           path: artifacts/
           retention-days: 14
