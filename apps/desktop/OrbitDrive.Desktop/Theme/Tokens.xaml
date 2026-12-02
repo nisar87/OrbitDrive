@@ -69,7 +69,9 @@
     <SolidColorBrush x:Key="Brand.Ink" Color="#1A1A1A"/>
     <!-- The solid colour behind everything when Mica is not available (Windows 10, or Mica switched off). With Mica this is Transparent. -->
     <SolidColorBrush x:Key="Brand.Backdrop" Color="#F5F5F2"/>
-    <SolidColorBrush x:Key="Brand.Flyout" Color="#F5F5F2"/>
+    <!-- The tray flyout: a translucent tint over the acrylic backdrop, and a solid colour behind it for when there is no backdrop. -->
+    <SolidColorBrush x:Key="Brand.Flyout" Color="#E6F5F5F2"/>
+    <SolidColorBrush x:Key="Brand.FlyoutSolid" Color="#F5F5F2"/>
     <SolidColorBrush x:Key="Brand.Layer" Color="#80FFFFFF"/>
     <SolidColorBrush x:Key="Brand.Surface" Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="Brand.Control" Color="#B3FFFFFF"/>

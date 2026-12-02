@@ -184,7 +184,9 @@ function ShotFlyout {
         [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen([int]$rect.X, [int]$rect.Y, 0, 0, $bitmap.Size)
         $script:shots++
         $bitmap.Save((Join-Path $OutDir ("{0}-{1:D2}-tray-flyout.png" -f $Prefix, $script:shots)), [System.Drawing.Imaging.ImageFormat]::Png)
-        [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 400
+        [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 500
+        [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 300   # closes the notification-area overflow too
+        try { $script:win.SetFocus() } catch { }
     } catch { Set-Content $note "tray flyout not captured: $($_.Exception.Message)" }
     if (Test-Path $note) { Write-Host (Get-Content $note -Raw) }
 }

@@ -95,6 +95,7 @@ public static class Appearance
             r["Brand.Backdrop"] = SystemColors.WindowBrush;
             r["Brand.Layer"] = SystemColors.WindowBrush;
             r["Brand.Flyout"] = SystemColors.WindowBrush;
+            r["Brand.FlyoutSolid"] = SystemColors.WindowBrush;
             r["Brand.Surface"] = SystemColors.WindowBrush;
             r["Brand.Control"] = SystemColors.ControlBrush;
             r["Brand.Line"] = SystemColors.WindowTextBrush;
@@ -110,7 +111,8 @@ public static class Appearance
         r["Brand.NavSelectedText"] = Solid(dark ? "#60CDFF" : "#005FB8");
         r["Brand.Ink"] = Solid(dark ? "#FFFFFF" : "#1A1A1A");
         r["Brand.Backdrop"] = _backdropActive ? Brushes.Transparent : Solid(dark ? "#1B1C20" : "#F5F5F2");
-        r["Brand.Flyout"] = Solid(dark ? "#2B2B2B" : "#F5F5F2");
+        r["Brand.Flyout"] = Solid(dark ? "#D92B2B2B" : "#E6F5F5F2");
+        r["Brand.FlyoutSolid"] = Solid(dark ? "#2B2B2B" : "#F5F5F2");
         r["Brand.Layer"] = Solid(dark ? "#0DFFFFFF" : "#80FFFFFF");
         r["Brand.Surface"] = Solid(dark ? "#0FFFFFFF" : "#FFFFFFFF");
         r["Brand.Control"] = Solid(dark ? "#14FFFFFF" : "#B3FFFFFF");
