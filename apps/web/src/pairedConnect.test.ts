@@ -21,13 +21,14 @@ describe('pairing success picture', () => {
     const out = html(false);
     expect(out).toMatch(/<svg[^>]*aria-hidden="true"/);
     expect(out).not.toMatch(/\sstyle=/);
-    expect(out).toContain('animateMotion');
+    expect(out).toContain('o-dot');
+    expect(out).not.toMatch(/animateMotion|<animate/);   // SVG SMIL trips Firefox's style-src-attr under the CSP
   });
 
   it('with reduced motion shows the final picture: no moving dot, no animation class, a shorter wait', () => {
     const out = html(true);
     expect(out).toContain('orbit-link still');
-    expect(out).not.toContain('animateMotion');
+    expect(out).not.toContain('o-dot');
     expect(CONNECT_REDUCED_MS).toBeLessThan(CONNECT_MS);
   });
 

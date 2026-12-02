@@ -4,6 +4,8 @@ import { useEffect, useRef } from 'react';
 export const CONNECT_MS = 1800;
 export const CONNECT_REDUCED_MS = 900;
 
+// Keep in step with `offset-path` in styles.css. The moving dot is a CSS animation, not SVG SMIL: Firefox reports SMIL
+// animation as a `style-src-attr` violation under this app's strict CSP (found by the csp e2e).
 const ORBIT = 'M45 52C60 -8 160 -8 174 58';
 
 export const prefersReducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,10 +33,7 @@ export function PairedConnect({ pcName, onDone, reduced = prefersReducedMotion()
         <path className="o-line" d={ORBIT} pathLength={1} />
         <path className="o-check" d="M162 58l7 7 14-15" pathLength={1} />
         {!reduced && (
-          <circle className="o-dot" r="4.5">
-            <animateMotion dur="1.1s" begin="0s" fill="freeze" path={ORBIT} calcMode="spline" keyTimes="0;1" keyPoints="0;1" keySplines=".5 0 .2 1" />
-            <animate attributeName="opacity" values="1;1;0" keyTimes="0;.85;1" dur="1.1s" fill="freeze" />
-          </circle>
+          <circle className="o-dot" r="4.5" />
         )}
       </svg>
       <h2>Connected</h2>
