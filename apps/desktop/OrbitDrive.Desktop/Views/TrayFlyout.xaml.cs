@@ -12,6 +12,14 @@ public partial class TrayFlyout : Window
     {
         InitializeComponent();
         DataContext = viewModel;
+        var zoom = double.TryParse(Environment.GetEnvironmentVariable("ORBITDRIVE_UI_ZOOM"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var z) && z is >= 1 and <= 3 ? z : 1.0;   // capture-only, as in MainWindow
+        if (zoom > 1)
+        {
+            var inner = (UIElement)Content;
+            Content = null;
+            Content = new System.Windows.Controls.Decorator { Child = inner, LayoutTransform = new System.Windows.Media.ScaleTransform(zoom, zoom) };
+            Width *= zoom;
+        }
         Loaded += (_, _) =>
         {
             var area = SystemParameters.WorkArea;

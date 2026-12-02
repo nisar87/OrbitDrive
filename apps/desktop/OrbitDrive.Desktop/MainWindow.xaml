@@ -25,7 +25,7 @@
             <views:SettingsPage/>
         </DataTemplate>
     </Window.Resources>
-    <Grid>
+    <Grid x:Name="Shell">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="{Binding NavColumnWidth}"/>
             <ColumnDefinition Width="*"/>

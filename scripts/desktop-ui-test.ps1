@@ -1,6 +1,9 @@
 # D1 UI test: drives the REAL WPF owner console through Windows UI Automation against a real agent and gateway.
 # Windows PowerShell 5.1, interactive CI desktop. Any failed expectation throws; nothing is simulated.
-param([Parameter(Mandatory = $true)][string]$Exe, [Parameter(Mandatory = $true)][string]$GatewayDll, [string]$OutDir = "artifacts")
+# -Theme (system|light|dark) is passed to every console start; -Prefix names the screenshots; -HighContrast turns Windows high contrast on for the run (best effort);
+# ORBITDRIVE_UI_ZOOM=1.5 in the environment lays the window out as at 150 % display scaling (a layout scale, not a real display scale).
+param([Parameter(Mandatory = $true)][string]$Exe, [Parameter(Mandatory = $true)][string]$GatewayDll, [string]$OutDir = "artifacts",
+      [string]$Theme = 'system', [string]$Prefix = 'console', [switch]$HighContrast)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
 $AE = [System.Windows.Automation.AutomationElement]
@@ -105,7 +108,7 @@ function Shot([string]$name) {
     $rect = $script:win.Current.BoundingRectangle
     $bitmap = New-Object System.Drawing.Bitmap([int]$rect.Width, [int]$rect.Height)
     [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen([int]$rect.X, [int]$rect.Y, 0, 0, $bitmap.Size)
-    $bitmap.Save((Join-Path $OutDir ("console-{0:D2}-{1}.png" -f $script:shots, $name)), [System.Drawing.Imaging.ImageFormat]::Png)
+    $bitmap.Save((Join-Path $OutDir ("{0}-{1:D2}-{2}.png" -f $Prefix, $script:shots, $name)), [System.Drawing.Imaging.ImageFormat]::Png)
 }
 function Toggle([string]$id) { (Find $id).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep -Milliseconds 500 }
 function IsOn([string]$id) { (Find $id).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq [System.Windows.Automation.ToggleState]::On }
@@ -143,30 +146,83 @@ function Api([string]$method, [string]$path, $body = $null, $headers = @{}) {
 }
 function Agents { @(Get-Process -Name 'orbitdrive-agent' -ErrorAction SilentlyContinue) }
 
+# The tray flyout: click the real notification-area icon and photograph the flyout it opens. Best effort: a runner without a visible taskbar or with the icon hidden
+# in the overflow cannot do this, and then the reason is written next to the screenshots instead of failing the run.
+Add-Type -Namespace Native -Name Mouse -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, System.UIntPtr extra);'
+function ClickAt($rect) {
+    [void][Native.Mouse]::SetCursorPos([int]($rect.X + $rect.Width / 2), [int]($rect.Y + $rect.Height / 2)); Start-Sleep -Milliseconds 200
+    [Native.Mouse]::mouse_event(0x2, 0, 0, 0, [UIntPtr]::Zero); [Native.Mouse]::mouse_event(0x4, 0, 0, 0, [UIntPtr]::Zero)
+}
+function FindTrayIcon {
+    $name = New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'MyOrbitDrive')
+    foreach ($className in 'Shell_TrayWnd', 'NotifyIconOverflowWindow') {
+        $host_ = $AE::RootElement.FindFirst($Scope::Children, (New-Object System.Windows.Automation.PropertyCondition($AE::ClassNameProperty, $className)))
+        if ($host_) { $hit = $host_.FindFirst($Scope::Descendants, $name); if ($hit -and -not $hit.Current.IsOffscreen) { return $hit } }
+    }
+    $null
+}
+function ShotFlyout {
+    $note = Join-Path $OutDir "$Prefix-flyout-note.txt"
+    try {
+        $icon = FindTrayIcon
+        if (-not $icon) {
+            $more = $AE::RootElement.FindFirst($Scope::Descendants, (New-Object System.Windows.Automation.PropertyCondition($AE::AutomationIdProperty, 'SystemTrayIcon')))
+            if (-not $more) { $more = $AE::RootElement.FindFirst($Scope::Descendants, (New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'Show Hidden Icons'))) }
+            if ($more) { ClickAt $more.Current.BoundingRectangle; Start-Sleep -Milliseconds 800; $icon = FindTrayIcon }
+        }
+        if (-not $icon) { Set-Content $note 'tray flyout not captured: the MyOrbitDrive notification-area icon was not found through UI Automation on this runner'; return }
+        ClickAt $icon.Current.BoundingRectangle
+        $title = New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'MyOrbitDrive quick menu')
+        $fly = $null
+        for ($i = 0; $i -lt 25 -and -not $fly; $i++) { Start-Sleep -Milliseconds 200; $fly = $AE::RootElement.FindFirst($Scope::Children, $title) }
+        if (-not $fly) { Set-Content $note 'tray flyout not captured: clicking the icon did not open the flyout'; return }
+        Start-Sleep -Milliseconds 700
+        $rect = $fly.Current.BoundingRectangle
+        $bitmap = New-Object System.Drawing.Bitmap([int]$rect.Width, [int]$rect.Height)
+        [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen([int]$rect.X, [int]$rect.Y, 0, 0, $bitmap.Size)
+        $script:shots++
+        $bitmap.Save((Join-Path $OutDir ("{0}-{1:D2}-tray-flyout.png" -f $Prefix, $script:shots)), [System.Drawing.Imaging.ImageFormat]::Png)
+        [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 400
+    } catch { Set-Content $note "tray flyout not captured: $($_.Exception.Message)" }
+}
+# Windows high contrast on or off for the run (the legacy system-wide switch; may be refused on a runner).
+Add-Type -Namespace Native -Name Contrast -MemberDefinition '[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public struct HC { public uint cbSize; public uint dwFlags; public string lpszDefaultScheme; } [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SystemParametersInfoW")] public static extern bool Spi(uint action, uint param, ref HC hc, uint flags);'
+function SetHighContrast([bool]$on) {
+    $hc = New-Object Native.Contrast+HC
+    $hc.cbSize = [uint32][System.Runtime.InteropServices.Marshal]::SizeOf($hc); $hc.dwFlags = if ($on) { 3 } else { 2 }; $hc.lpszDefaultScheme = 'High Contrast Black'
+    $ok = [Native.Contrast]::Spi(0x43, $hc.cbSize, [ref]$hc, 3)
+    Write-Host "high contrast $(if ($on) { 'on' } else { 'off' }): $(if ($ok) { 'applied' } else { 'refused by Windows' })"
+    Start-Sleep -Seconds 2
+}
+
+
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $env:OrbitDrive__DevIdentity__Enabled = 'true'
 $env:OrbitDrive__DevIdentity__Secret = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
 $env:OrbitDrive__AllowedWebOrigins__0 = 'http://localhost:5173'
 $gateway = Start-Process -FilePath 'dotnet' -ArgumentList "`"$GatewayDll`"", '--urls', $relay -WorkingDirectory (Split-Path $GatewayDll) -PassThru -WindowStyle Hidden
 $console = $null
+if ($HighContrast) { SetHighContrast $true }
 try {
     $healthy = $false
     for ($i = 0; $i -lt 100 -and -not $healthy; $i++) { try { $healthy = (Invoke-WebRequest -UseBasicParsing "$relay/healthz").StatusCode -eq 200 } catch { Start-Sleep -Milliseconds 200 } }
     Check $healthy 'the real gateway process is running'
     Check ((Agents).Count -eq 0) 'no agent is running before the console starts'
 
-    $console = Start-Process -FilePath $Exe -ArgumentList '--state', "`"$state`"" -PassThru
+    $console = Start-Process -FilePath $Exe -ArgumentList '--theme', $Theme, '--state', "`"$state`"" -PassThru
     AttachWindow $console
     [void](WaitText 'StateText' '^Not set up yet$')
     Check $true 'fresh install shows "Not set up yet" (real agent state over the local channel)'
     Check ((Agents).Count -eq 1) 'the console started exactly one agent'
     Shot 'home-not-set-up'
 
-    $second = Start-Process -FilePath $Exe -ArgumentList '--state', "`"$state`"" -PassThru -Wait
+    $second = Start-Process -FilePath $Exe -ArgumentList '--theme', $Theme, '--state', "`"$state`"" -PassThru -Wait
     Check ($second.ExitCode -eq 3) 'a second console instance exits instead of opening'
     Check ((Agents).Count -eq 1) 'still exactly one agent after the second launch attempt'
 
+    Nav 'Devices'; Start-Sleep -Milliseconds 300; Shot 'devices-empty'
     Nav 'Shared folders'
+    Shot 'shared-folders-empty'
     Check ((WaitText 'RootsEmpty' 'Nothing is shared') -ne '') 'nothing is shared by default'
     SetText 'RootName' 'Ghost'; SetText 'RootPath' (Join-Path $work 'no-such-folder'); Click 'AddRootButton'
     [void](WaitText 'RootError' 'Folder not found')
@@ -231,6 +287,7 @@ try {
     Check $true 'a one-time pairing code is shown'
     $qr = Find 'PairQr'
     Check ((Exists 'PairExpiry') -and ((Find 'PairExpiry').Current.Name -match '^Expires in [01]:\d\d$')) 'the pairing panel counts down how long the code lasts'
+    Start-Sleep -Milliseconds 600; Shot 'devices-pairing'
     Check ($qr.Current.BoundingRectangle.Width -ge 200 -and $qr.Current.BoundingRectangle.Height -ge 200) 'a QR code image is shown with the pairing code'
     $signIn = (Api 'Post' '/v1/dev/sign-in' @{ email = 'owner@example.test' }).body
     $auth = @{ Authorization = "Bearer $($signIn.idToken)" }
@@ -325,7 +382,7 @@ try {
     Check ((Agents).Count -eq 0) 'Quit leaves no orphan agent process'
     Check ((Api 'Get' '/v1/pcs' $null $device).body.pcs[0].online -eq $false) 'after Quit the PC is offline to the browser'
 
-    $console = Start-Process -FilePath $Exe -ArgumentList '--state', "`"$state`"" -PassThru
+    $console = Start-Process -FilePath $Exe -ArgumentList '--theme', $Theme, '--state', "`"$state`"" -PassThru
     AttachWindow $console
     [void](WaitText 'StateText' '^Sharing is on$')
     Nav 'Shared folders'
@@ -336,7 +393,7 @@ try {
     Check (-not $console.HasExited -and (Agents).Count -eq 1) 'closing the window keeps the console (tray) and agent running'
     Check ((Api 'Get' "/v1/pcs/$pcId/roots" $null $device).status -eq 200) 'remote access continues while the window is closed'
     $console.Kill(); $console.WaitForExit()
-    $console = Start-Process -FilePath $Exe -ArgumentList '--state', "`"$state`"" -PassThru
+    $console = Start-Process -FilePath $Exe -ArgumentList '--theme', $Theme, '--state', "`"$state`"" -PassThru
     AttachWindow $console
     Check ((Agents).Count -eq 1) 'a reopened console attaches to the running agent instead of starting another'
     Nav 'Devices'
@@ -346,6 +403,7 @@ try {
     $condition = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)
     (Find 'DevicesList').FindFirst($Scope::Descendants, $condition).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
     Shot 'devices-paired'
+    ShotFlyout
     Click 'RevokeDeviceButton'
     ConfirmYes
     $after = $null
@@ -527,18 +585,18 @@ try {
     Check ((Agents).Count -eq 0) 'no agent is left after Quit'
 
     # Started the way Windows starts it at sign-in: no window, agent running; launching it again shows the window.
-    $console = Start-Process -FilePath $Exe -ArgumentList '--background', '--state', "`"$state`"" -PassThru
+    $console = Start-Process -FilePath $Exe -ArgumentList '--background', '--theme', $Theme, '--state', "`"$state`"" -PassThru
     for ($i = 0; $i -lt 80 -and (Agents).Count -eq 0; $i++) { Start-Sleep -Milliseconds 250 }
     Start-Sleep -Seconds 3
     $console.Refresh()
     $visible = $AE::RootElement.FindFirst($Scope::Children, (New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $console.Id)))
     Check ((Agents).Count -eq 1 -and -not $console.HasExited -and $null -eq $visible) 'a background (sign-in) start runs the agent without opening a window'
-    $again = Start-Process -FilePath $Exe -ArgumentList '--state', "`"$state`"" -PassThru -Wait
+    $again = Start-Process -FilePath $Exe -ArgumentList '--theme', $Theme, '--state', "`"$state`"" -PassThru -Wait
     Check ($again.ExitCode -eq 3) 'launching MyOrbitDrive again does not start a second copy'
     AttachWindow $console
     [void](WaitText 'StateText' '^Sharing is on$' 60000)
     Check ((Agents).Count -eq 1) '...and instead brings the running console''s window forward'
-    Nav 'Settings'
+    Nav 'Settings'; [void](SelectSettingsTab 'General'); Shot 'settings-general'
     Check (IsOn 'PauseWhenLocked') 'the lock setting persisted across a restart'
     Nav 'Settings'
     Click 'QuitButton'
@@ -569,7 +627,7 @@ try {
     $elevated = (New-Object System.Security.Principal.WindowsPrincipal($identity)).IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
     $os = Get-CimInstance Win32_OperatingSystem
     @{ checks = $results; screenshots = $script:shots; os = $os.Caption; osVersion = $os.Version; elevated = $elevated; diagnostics = $diagnostics
-       note = 'GitHub-hosted runner: Windows Server, elevated account. Not Windows 11, standard-user, multi-DPI, high-contrast, lock/unlock or tray-interaction evidence.' } |
+       note = "GitHub-hosted runner: Windows Server, elevated account. Not Windows 11, standard-user, real multi-DPI, lock/unlock evidence. Theme '$Theme', zoom '$($env:ORBITDRIVE_UI_ZOOM)' (a layout scale), high contrast '$HighContrast'." } |
         ConvertTo-Json -Depth 4 | Set-Content (Join-Path $OutDir 'desktop-ui-test.json')
     Write-Host "ALL $($results.Count) CHECKS PASSED; $($script:shots) screenshots"
 }
@@ -584,6 +642,7 @@ catch {
     throw
 }
 finally {
+    if ($HighContrast) { try { SetHighContrast $false } catch { } }
     Get-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue | ForEach-Object { $k = $_; $k.GetValueNames() | Where-Object { $_ -like 'OrbitDrive-*' } | ForEach-Object { Remove-ItemProperty -Path $k.PSPath -Name $_ -ErrorAction SilentlyContinue } }
     if ($console -and -not $console.HasExited) { $console.Kill() }
     Agents | ForEach-Object { $_.Kill() }

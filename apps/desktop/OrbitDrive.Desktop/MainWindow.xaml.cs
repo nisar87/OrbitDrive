@@ -24,6 +24,9 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         Icon = AppIcon.Image;
         // On a small or highly scaled screen the usual size would not fit: never open larger than the usable area, and never demand more than it has.
+        // Capture-only (CI screenshots): ORBITDRIVE_UI_ZOOM=1.5 lays the window out as at 150 % display scaling.
+        var zoom = double.TryParse(Environment.GetEnvironmentVariable("ORBITDRIVE_UI_ZOOM"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var z) && z is >= 1 and <= 3 ? z : 1.0;
+        if (zoom > 1) { Shell.LayoutTransform = new System.Windows.Media.ScaleTransform(zoom, zoom); Width *= zoom; Height *= zoom; MinWidth *= zoom; MinHeight *= zoom; }
         var area = SystemParameters.WorkArea;
         Width = Math.Min(Width, area.Width); Height = Math.Min(Height, area.Height);
         MinWidth = Math.Min(MinWidth, area.Width); MinHeight = Math.Min(MinHeight, area.Height);
@@ -51,7 +54,7 @@ public sealed partial class MainWindow : Window
             (Nav.ItemContainerGenerator.ContainerFromIndex(index) as ListBoxItem)?.Focus();
             e.Handled = true;
         };
-        SizeChanged += (_, _) => _shell.IsCompact = ActualWidth < CompactBelow;
+        SizeChanged += (_, _) => _shell.IsCompact = ActualWidth / zoom < CompactBelow;
         Loaded += (_, _) => (Nav.ItemContainerGenerator.ContainerFromIndex(Nav.SelectedIndex) as ListBoxItem)?.Focus();
 
         _tray = new TrayService(Reopen, () => _ = _host.TogglePauseAsync(), () => _ = _host.QuitAsync(), ShowFlyout);
