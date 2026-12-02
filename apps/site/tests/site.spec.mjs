@@ -303,9 +303,10 @@ test('bolder hero: the phone is large and readable, the PC shows a file list wit
   const vw = page.viewportSize().width;
   const svg = page.locator(vw > 760 ? '.stage .d' : '.stage .m');
   const phone = await svg.locator('image[href*="phone-05"]').boundingBox();
-  // The previous hero showed the phone screen about 150 px wide on desktop and about 118 px on a phone.
-  expect(phone.width).toBeGreaterThanOrEqual(vw > 760 ? 280 : 215);
-  expect(phone.height).toBeGreaterThanOrEqual(vw > 760 ? 600 : 450);
+  // The hero is now scaled to fit the first screen, so the phone screen is as large as the viewport allows: still well above
+  // the 150 px (desktop) and 118 px (phone) of the version before the bolder pass.
+  expect(phone.width).toBeGreaterThanOrEqual(vw > 760 ? 190 : 170);
+  expect(phone.height).toBeGreaterThanOrEqual(vw > 760 ? 400 : 360);
   expect(await svg.locator('.scr').count()).toBe(1);
   expect(await svg.locator('image[href*="assets/pics/"]').count()).toBe(3);
   if (vw > 760) await expect(svg.locator('text', { hasText: 'Sunrise over the valley.jpg' })).toHaveCount(1);
@@ -364,3 +365,87 @@ test('page rhythm: section backgrounds alternate between the page colour and the
   const seq = bg.filter(([id]) => id !== 'get-started').map(([, c]) => c === body || c === 'rgba(0, 0, 0, 0)' ? 'page' : 'band');
   expect(seq).toEqual(['page', 'band', 'page', 'band', 'page', 'band', 'page']);
 });
+
+// ---- Finish pass: hero fits the first screen; inner pages follow the home page's design ----
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+
+for (const [w, h] of [[1440, 900], [1366, 768], [390, 844]]) {
+  test(`hero: the whole PC-and-phone scene is inside the first screen at ${w}x${h} (header included), headline and buttons visible`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...(w < 500 ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
+    const page = await ctx.newPage(); await page.route(PLANS_URL, (r) => r.abort());
+    await page.goto('http://127.0.0.1:5180/'); await page.waitForTimeout(600);
+    const svg = page.locator(w > 760 ? '.stage .d' : '.stage .m');
+    const header = await page.locator('header.top').boundingBox();
+    const devs = await svg.locator('.dev').evaluateAll((a) => a.map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom, r.left, r.right]; }));
+    expect(Math.min(...devs.map((d) => d[0])), 'scene starts below the header').toBeGreaterThanOrEqual(header.y + header.height - 1);
+    expect(Math.max(...devs.map((d) => d[1])), 'scene ends inside the viewport').toBeLessThanOrEqual(h);
+    expect(Math.min(...devs.map((d) => d[2]))).toBeGreaterThanOrEqual(0); expect(Math.max(...devs.map((d) => d[3]))).toBeLessThanOrEqual(w);
+    const phone = await svg.locator('image[href*="phone-05"]').boundingBox();
+    expect(phone.y + phone.height).toBeLessThanOrEqual(h); expect(phone.width).toBeGreaterThan(w > 760 ? 190 : 170);
+    for (const sel of ['.hero h1', '.hero .cta-row']) { const b = await page.locator(sel).boundingBox(); expect(b.y + b.height, sel).toBeLessThanOrEqual(h); }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    // the landing frame: preview open on the phone (reduced motion shows the final frame) and still inside the screen
+    const rctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); const rp = await rctx.newPage();
+    await rp.goto('http://127.0.0.1:5180/'); await rp.waitForTimeout(400);
+    const sv = rp.locator(w > 760 ? '.stage .d' : '.stage .m');
+    expect(await sv.locator('.h-open').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+    const pb = await sv.locator('.h-open image').boundingBox(); expect(pb.y + pb.height).toBeLessThanOrEqual(h); expect(pb.height).toBeGreaterThan(w > 760 ? 400 : 360);
+    await rctx.close(); await ctx.close();
+  });
+}
+
+const INNER = ['product', 'use-cases', 'gallery', 'security', 'services', 'contact', 'privacy', 'terms', 'refund', 'delivery'];
+test('inner pages share the home header and footer and never scroll sideways (390, 768, 1440)', async ({ browser }) => {
+  const norm = (a) => JSON.stringify(a.map((x) => x.replace(/^\/(?=#)/, '')));
+  const ref = await (async () => { const c = await browser.newContext(); const p = await c.newPage(); await p.goto('http://127.0.0.1:5180/');
+    const r = { nav: await p.locator('header.top nav a').evaluateAll((a) => a.map((x) => x.getAttribute('href'))), foot: await p.locator('footer a').evaluateAll((a) => a.map((x) => x.getAttribute('href'))) }; await c.close(); return r; })();
+  for (const w of [390, 768, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
+    for (const slug of INNER) {
+      const p = await ctx.newPage(); await p.route(PLANS_URL, (r) => r.abort()); await p.goto(`http://127.0.0.1:5180/${slug}.html`);
+      expect(norm(await p.locator('header.top nav a').evaluateAll((a) => a.map((x) => x.getAttribute('href')))), `${slug} header`).toBe(norm(ref.nav));
+      expect(await p.locator('header.top .theme-btn').count(), `${slug} theme button`).toBe(1);
+      expect(await p.locator('header.top .brand').count()).toBe(1);
+      const foot = await p.locator('footer a').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
+      expect(foot.filter((h) => !ref.foot.includes(h)), `${slug} footer`).toEqual([]);
+      for (const need of ['product', 'use-cases', 'gallery', 'security', 'services', 'privacy', 'terms', 'refund', 'delivery', 'contact']) expect(foot, `${slug} footer links ${need}`).toContain(need);
+      expect(await p.locator('[style]').count(), `${slug} inline style attribute`).toBe(0);
+      expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${slug} at ${w}`).toBe(true);
+      expect(await p.locator('h1').count()).toBe(1);
+      const lv = await p.locator('main h1, main h2, main h3').evaluateAll((h) => h.map((x) => +x.tagName[1]));
+      for (let i = 1; i < lv.length; i++) expect(lv[i] - lv[i - 1], `${slug} heading order`).toBeLessThanOrEqual(1);
+      await p.close();
+    }
+    await ctx.close();
+  }
+});
+
+test('legal pages: the text between <main> and </main> is byte-identical to main (624a85d)', async () => {
+  const want = JSON.parse(fs.readFileSync(new URL('./legal-main.sha256.json', import.meta.url), 'utf8'));
+  for (const f of ['privacy', 'terms', 'refund', 'delivery']) {
+    const html = fs.readFileSync(new URL(`../${f}.html`, import.meta.url), 'utf8');
+    const main = html.match(/<main[\s\S]*?<\/main>/)[0];
+    expect(crypto.createHash('sha256').update(main).digest('hex'), f).toBe(want[f]);
+  }
+});
+
+test('inner pages use only shipped screenshots and the home page frame', async ({ page }) => {
+  await page.goto('/product.html');
+  const srcs = await page.locator('main img').evaluateAll((a) => a.map((i) => i.getAttribute('src')));
+  expect(srcs.length).toBe(8);
+  for (const s of srcs) expect(fs.existsSync(new URL(`../${s}`, import.meta.url)), s).toBe(true);
+  expect(await page.locator('.browser, .phone-frame').count()).toBe(8);
+  await page.goto('/use-cases.html'); expect(await page.locator('.rows > div .ico').count()).toBe(4);
+  await page.goto('/services.html'); expect(await page.locator('.card .ico').count()).toBe(8);
+});
+
+for (const slug of ['services', 'contact', 'privacy', 'terms', 'refund', 'delivery']) {
+  test(`${slug} page: no accessibility violations in dark`, async ({ browser }) => {
+    const ctx = await browser.newContext({ colorScheme: 'dark' }); const page = await ctx.newPage(); await page.route(PLANS_URL, (r) => r.abort());
+    await page.goto(`http://127.0.0.1:5180/${slug}.html`);
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+    await ctx.close();
+  });
+}
