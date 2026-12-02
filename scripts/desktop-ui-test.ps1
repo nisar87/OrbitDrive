@@ -178,7 +178,7 @@ function ShotFlyout {
         $fly = $null
         for ($i = 0; $i -lt 25 -and -not $fly; $i++) { Start-Sleep -Milliseconds 200; $fly = $AE::RootElement.FindFirst($Scope::Children, $title) }
         if (-not $fly) { Set-Content $note 'tray flyout not captured: clicking the icon did not open the flyout'; return }
-        Start-Sleep -Milliseconds 700
+        [void][Native.Mouse]::SetCursorPos(4, 4); Start-Sleep -Milliseconds 1800   # mouse off the flyout (no hover shading), and time for the first frame to be drawn
         $rect = $fly.Current.BoundingRectangle
         $bitmap = New-Object System.Drawing.Bitmap([int]$rect.Width, [int]$rect.Height)
         [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen([int]$rect.X, [int]$rect.Y, 0, 0, $bitmap.Size)
