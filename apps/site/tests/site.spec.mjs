@@ -165,6 +165,13 @@ test('claims guard: nothing promises end-to-end, zero-knowledge, guarantees or c
   for (const m of text.matchAll(/.{0,40}end-to-end.{0,30}/g)) expect(m[0]).toMatch(/not|no|never|n't|\?/);
 });
 
+test('owner decision 2026-12-02: the "independent security review" sentence is gone from every page', async ({ page }) => {
+  for (const p of ['/', '/product', '/use-cases', '/gallery', '/security', '/services', '/privacy', '/terms', '/refund', '/delivery', '/contact']) {
+    await page.goto(p);
+    expect((await page.locator('body').innerText()).toLowerCase(), p).not.toContain('independent security review');
+  }
+});
+
 for (const slug of ['services', 'privacy', 'terms', 'refund', 'delivery', 'contact']) {
   test(`${slug} page: loads, has contact footer, no accessibility violations`, async ({ page }) => {
     await page.goto(`/${slug}.html`);
