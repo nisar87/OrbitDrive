@@ -42,7 +42,7 @@ public static class Motion
 public static class Appearance
 {
     private const int DwmUseImmersiveDarkMode = 20, DwmWindowCornerPreference = 33, DwmSystemBackdropType = 38;
-    private const int BackdropMica = 2, BackdropTransient = 3, CornerRound = 2, FirstBuildWithBackdrop = 22621;
+    private const int BackdropMica = 2, CornerRound = 2, FirstBuildWithBackdrop = 22621;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Margins { public int Left, Right, Top, Bottom; }
@@ -129,12 +129,27 @@ public static class Appearance
         return brush;
     }
 
+    /// <summary>Rounded corners and a dark title bar for a small borderless window (the tray flyout) on Windows 11; ignored where unsupported. No backdrop: it keeps its solid colour.</summary>
+    public static void RoundCorners(Window window)
+    {
+        try
+        {
+            var hwnd = new WindowInteropHelper(window).Handle;
+            if (hwnd == IntPtr.Zero) return;
+            var dark = IsDark ? 1 : 0;
+            var corner = CornerRound;
+            _ = DwmSetWindowAttribute(hwnd, DwmUseImmersiveDarkMode, ref dark, sizeof(int));
+            if (Environment.OSVersion.Version.Build >= FirstBuildWithBackdrop) _ = DwmSetWindowAttribute(hwnd, DwmWindowCornerPreference, ref corner, sizeof(int));
+        }
+        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { /* no desktop window manager API: nothing to round */ }
+    }
+
     /// <summary>
-    /// Windows 11 (build 22621 or later) with desktop composition and no high contrast: the window's backdrop becomes Mica (<paramref name="transient"/>: the
-    /// acrylic used by small pop-ups) and the window background turns transparent so it shows. Returns false, changing nothing, anywhere else: the solid
-    /// <c>Brand.Backdrop</c> colour then stays, which is the fallback for Windows 10, for high contrast and for when Windows refuses.
+    /// Windows 11 (build 22621 or later) with desktop composition and no high contrast: the window's backdrop becomes Mica and the window background turns
+    /// transparent so it shows. Returns false, changing nothing, anywhere else: the solid <c>Brand.Backdrop</c> colour then stays, which is the fallback for
+    /// Windows 10, for high contrast and for when Windows refuses.
     /// </summary>
-    public static bool TryBackdrop(Window window, bool transient = false)
+    public static bool TryBackdrop(Window window)
     {
         try
         {
@@ -142,17 +157,16 @@ public static class Appearance
             var dark = IsDark ? 1 : 0;
             if (hwnd == IntPtr.Zero) return false;
             _ = DwmSetWindowAttribute(hwnd, DwmUseImmersiveDarkMode, ref dark, sizeof(int));   // dark title bar; ignored where unsupported
-            if (transient) { var corner = CornerRound; _ = DwmSetWindowAttribute(hwnd, DwmWindowCornerPreference, ref corner, sizeof(int)); }
             if (Environment.OSVersion.Version.Build < FirstBuildWithBackdrop || SystemParameters.HighContrast) return false;
             if (DwmIsCompositionEnabled(out var composed) != 0 || !composed) return false;
             if (HwndSource.FromHwnd(hwnd) is not { } source) return false;
-            var type = transient ? BackdropTransient : BackdropMica;
+            var type = BackdropMica;
             if (DwmSetWindowAttribute(hwnd, DwmSystemBackdropType, ref type, sizeof(int)) != 0) return false;
             var margins = new Margins { Left = -1, Right = -1, Top = -1, Bottom = -1 };
             if (DwmExtendFrameIntoClientArea(hwnd, ref margins) != 0) return false;
             source.CompositionTarget.BackgroundColor = Colors.Transparent;
-            if (!transient) { _backdropActive = true; Application.Current.Resources["Brand.Backdrop"] = Brushes.Transparent; }
-            else window.Background = Brushes.Transparent;
+            _backdropActive = true;
+            Application.Current.Resources["Brand.Backdrop"] = Brushes.Transparent;
             return true;
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException or InvalidOperationException or System.ComponentModel.Win32Exception)
