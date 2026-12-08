@@ -28,6 +28,8 @@ jobs:
       - name: Install web app
         working-directory: apps/web
         run: npm ci
+      - name: Install the Inter font (the demo documents are drawn with it)
+        run: sudo apt-get update && sudo apt-get install -y fonts-inter
       - name: Install Pillow (only to write the WebP files)
         run: python3 -m pip install --user pillow
       - name: Capture the website screenshots (desktop and phone-sized viewports in desktop Chrome)
