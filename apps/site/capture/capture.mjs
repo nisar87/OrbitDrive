@@ -25,7 +25,7 @@ const gateway = await startGateway({}, 5199);
 const agent = await startAgent(gateway, state, 'Home PC');
 const ipc = await connectIpc(agent.ready.pipe);
 const sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: repo }).toString().trim();
-const manifest = { generatedBy: 'apps/site/capture/capture.mjs', commit: sha, webVersion: '0.1.0', account: 'demo@example.test (dev auth, local only)',
+const manifest = { generatedBy: 'apps/site/capture/capture.mjs', commit: sha, webVersion: '0.1.0', date: new Date().toISOString().slice(0, 10), account: 'demo@example.test (dev auth, local only)',
   dataset: 'synthetic images and documents from make-demo-files.py; no real data', captures: [], failed: [] };
 
 const launch = { channel: process.env.PW_LOCAL_CHROME ? 'chrome' : undefined };

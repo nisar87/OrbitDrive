@@ -1,0 +1,83 @@
+name: docs-capture
+# Manual only (and on the docs-refresh branch): regenerates the website and documentation screenshots from the REAL web app, gateway and agent
+# on a clean runner. Read-only: nothing is committed or deployed. The pictures are written to the job log (base64 between markers) because the
+# review sandbox can read logs but not artifact storage; decode with a script that looks for @@PNG-BEGIN / @@PNG-END.
+on:
+  push:
+    branches: ['feature/docs-refresh']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: dotnet build services/gateway/OrbitDrive.Gateway -c Release
+      - run: dotnet build apps/desktop/OrbitDrive.Agent -c Release
+      - name: Install web app
+        working-directory: apps/web
+        run: npm ci
+      - name: Install Pillow (only to write the WebP files)
+        run: python3 -m pip install --user pillow
+      - name: Capture the website screenshots (desktop and phone-sized viewports in desktop Chrome)
+        working-directory: apps/web
+        env:
+          PW_LOCAL_CHROME: '1'
+        run: node ../site/capture/capture.mjs "$RUNNER_TEMP/site-png"
+      - name: Capture the newer web-app screens (pairing success, plan, organisation, operator console)
+        working-directory: apps/web
+        env:
+          PW_LOCAL_CHROME: '1'
+        run: node ../site/capture/capture-app.mjs "$RUNNER_TEMP/app-png"
+      - name: Convert to WebP and print everything for review
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os, json, base64, glob
+          from PIL import Image
+          tmp = os.environ['RUNNER_TEMP']
+          out = os.path.join(tmp, 'webp'); os.makedirs(out, exist_ok=True)
+          def emit(name, data):
+              print('@@PNG-BEGIN ' + name)
+              b = base64.b64encode(data).decode()
+              for i in range(0, len(b), 4000): print('@@' + b[i:i+4000])
+              print('@@PNG-END ' + name)
+          def conv(src, dst, size):
+              im = Image.open(src).convert('RGB').resize(size, Image.LANCZOS)
+              im.save(dst, 'WEBP', quality=80, method=6)
+          site = os.path.join(tmp, 'site-png')
+          mpath = os.path.join(site, 'manifest.json')
+          if os.path.exists(mpath):
+              m = json.load(open(mpath))
+              for c in m['captures']:
+                  phone = c['file'].startswith('phone-')
+                  size = (600, 1298) if phone else (1600, 1000)
+                  name = c['file'].replace('.png', '.webp')
+                  conv(os.path.join(site, c['file']), os.path.join(out, name), size)
+                  c['web'] = name; c['webSize'] = list(size)
+                  emit(name, open(os.path.join(out, name), 'rb').read())
+              emit('manifest.json', json.dumps(m, indent=2).encode())
+          app = os.path.join(tmp, 'app-png')
+          for f in sorted(glob.glob(os.path.join(app, '*.png'))):
+              name = os.path.basename(f).replace('.png', '.webp')
+              conv(f, os.path.join(out, name), (1600, 1000))
+              emit(name, open(os.path.join(out, name), 'rb').read())
+          for f in sorted(glob.glob(os.path.join(app, 'failed', '*.png'))):
+              name = 'failed-' + os.path.basename(f).replace('.png', '.webp')
+              conv(f, os.path.join(out, name), (1200, 750))
+              emit(name, open(os.path.join(out, name), 'rb').read())
+          if os.path.exists(os.path.join(app, 'manifest.json')):
+              emit('app-manifest.json', open(os.path.join(app, 'manifest.json'), 'rb').read())
+          for f in sorted(glob.glob(os.path.join(site, 'failed*'))): print('site failed dir', f)
+          PY
