@@ -1,7 +1,8 @@
 {
   "generatedBy": "apps/site/capture/capture.mjs",
-  "commit": "c2bb0d4",
+  "commit": "022b064",
   "webVersion": "0.1.0",
+  "date": "2026-12-08",
   "account": "demo@example.test (dev auth, local only)",
   "dataset": "synthetic images and documents from make-demo-files.py; no real data",
   "captures": [
@@ -318,5 +319,6 @@
       ]
     }
   ],
-  "failed": []
+  "failed": [],
+  "capturedBy": "GitHub Actions workflow docs-capture (ubuntu-24.04 runner, real web app, gateway and agent, desktop Chrome); the commit is the branch commit the capture ran on"
 }

@@ -1,5 +1,5 @@
 name: site
-# MyOrbitDrive marketing site (static, apps/site). Preview only: this workflow tests it and never deploys it.
+# MyOrbitDrive marketing site (static, apps/site). This workflow only tests it; deploy-web publishes it (together with the web app) from main.
 on:
   push:
     branches: [main, 'feature/**']

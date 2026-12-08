@@ -1,0 +1,52 @@
+{
+  "generatedBy": "apps/site/capture/capture-app.mjs",
+  "commit": "022b064",
+  "webVersion": "0.1.0",
+  "accounts": "made-up @example.test addresses on a throw-away local gateway (dev auth); no real data",
+  "surface": "web app in desktop Chrome, 1440x900 @2x, light theme",
+  "captures": [
+    {
+      "file": "app-01-pairing-success.png",
+      "id": "app-01-pairing-success",
+      "what": "Pairing approved: the PC and the phone joined by an orbit line"
+    },
+    {
+      "file": "app-02-settings-plan.png",
+      "id": "app-02-settings-plan",
+      "what": "Settings: your plan, usage and what each plan allows"
+    },
+    {
+      "file": "app-03-organisation.png",
+      "id": "app-03-organisation",
+      "what": "Settings: the organisation (members shown by label, never by email)"
+    },
+    {
+      "file": "app-04-operator-accounts.png",
+      "id": "app-04-operator-accounts",
+      "what": "Operator console: accounts, with email, plan and usage (never file or folder names)"
+    },
+    {
+      "file": "app-05-operator-account-details.png",
+      "id": "app-05-operator-account-details",
+      "what": "Operator console: one account's details"
+    },
+    {
+      "file": "app-06-operator-organisations.png",
+      "id": "app-06-operator-organisations",
+      "what": "Operator console: organisations"
+    },
+    {
+      "file": "app-07-operator-plans.png",
+      "id": "app-07-operator-plans",
+      "what": "Operator console: plans and prices (limits are built but switched off)"
+    },
+    {
+      "file": "app-08-operator-audit.png",
+      "id": "app-08-operator-audit",
+      "what": "Operator console: the audit log of operator actions"
+    }
+  ],
+  "failed": [],
+  "capturedBy": "GitHub Actions workflow docs-capture (ubuntu-24.04 runner, real web app, gateway and agent, desktop Chrome); the commit is the branch commit the capture ran on",
+  "date": "2026-12-08"
+}

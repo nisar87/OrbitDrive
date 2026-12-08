@@ -1,9 +1,17 @@
 # Implementation state
 
-Updated: 2026-11-18 (session 1). Branch: `feature/orbitdrive-foundation`.
+Updated: 2026-12-08 (docs refresh; the per-phase tables below are older and are marked with their own dates).
+
+## Current status (headline)
+
+- **MyOrbitDrive is an early version and it is live:** website <https://myorbitdrive.app>, web app <https://app.myorbitdrive.app>, relay <https://relay.myorbitdrive.app>. The Windows app is an unsigned early version (updates itself from a signed feed). Not "in development" and not a "preview"; also not a finished or independently audited product (the 2026-11-25 review was AI-assisted, not an independent audit; not end-to-end encrypted; limits below).
+- **On `main`** (checked at a4d2778, all workflows green, deploy-web green): the web app with the pairing orbit link, plans and billing (limits and ordering built but switched off; every feature free), organisations (Office plan), the operator console with account emails (R65), the "early version" wording (R66), the redesigned marketing site with its hero, framed screenshot and inner pages (R67; the bolder and finish passes below are merged, not pending), and the Windows app in its R64 "Desktop redesign" form.
+- **Not on `main`:** the branch `redesign/desktop` / `feature/desktop-redesign-2` (32db823, requirement R68, a further Windows app redesign) is **not merged** and must not be presented as the shipped app. No screenshot of it is used in the README, the site or the docs.
+- **Screenshots:** regenerated 2026-12-08 from the real web app, gateway and agent and from the Windows runner; an index with the age of every set is in `docs/evidence/screenshots/README.md`.
+- **Still the owner's:** real Windows 11 and physical phone checks, code signing, the independent security review, the service-account key items under "Blockers needing the owner".
 
 
-## Site, finish pass (branch `feature/site-finish`, from main 624a85d), 2026-12-02: awaiting owner review of before/after screenshots, NOT merged, NOT deployed
+## Site, finish pass (branch `feature/site-finish`, from main 624a85d), 2026-12-02: merged to `main` (a4d2778) and published by deploy-web
 
 Owner brief: (1) the hero scene must fit the first screen; (3) inner pages follow the home page's design. Facts, prices (`prices.js` hooks), legal and security wording unchanged. Item 2 (real photographs instead of the sample pictures) is not done: it needs photos the owner supplies.
 - Hero: the headline, lead, buttons and the whole PC-and-phone scene are sized to `100svh` minus the 69 px header (flex column, scene fills the rest, drawing scaled to fit). At 1440x900 the phone screen is about 267x571 px, at 1366x768 about 214x458, at 390x844 about 195x413; the large phone, glow and orbit line are kept, only scaled. On a phone the order is headline, buttons, scene; the lead and the early-version note follow after a short scroll. The long caption moved out of the `figure` into a paragraph under the fold (same words). Reduced motion and no-JS still show the final frame.
@@ -12,7 +20,7 @@ Owner brief: (1) the hero scene must fit the first screen; (3) inner pages follo
 - Tests: new hero-in-viewport tests (bounding boxes at 1440x900, 1366x768, 390x844, plus the final frame), shared header/footer and no-overflow tests at 390, 768 and 1440 for ten pages, legal hash test, framed-screenshot and icon counts, dark axe for the six remaining pages. One geometry assertion legitimately changed: the hero phone minimum size (was 280x600 desktop, 215x450 phone; now 190x400 and 170x360, because the scene is scaled to the viewport). Nothing else weakened.
 - Evidence: screenshots in `/home/claude/site-redesign-out/finish/{before,after}` (not committed). Lighthouse mobile (local, sandbox, relay unreachable): home 98/100/96/92, product 100/100/100/92, services 100/100/96/92 (performance/accessibility/best practices/SEO); best-practices 96 is the console error from the unreachable price service, SEO 92 is the robots.txt audit on the local server.
 
-## Site, bolder pass (branch `feature/site-bolder`, from main 31f54d4), 2026-12-02: awaiting owner review of before/after screenshots, NOT merged, NOT deployed
+## Site, bolder pass (branch `feature/site-bolder`, from main 31f54d4), 2026-12-02: merged to `main` (a4d2778) and published by deploy-web
 
 Owner brief: same structure and restraint, bolder. No facts, prices, security wording or legal pages changed; one new section (the framed screenshot) at the owner's request.
 - Hero: full-width stage, headline now one line so the animation fills the fold. Phone screen is 300x642 units (was 158x352; about 1.9x each way, over 3x in area). The PC is filled surfaces with a visible file list that uses the demo's sample picture names, sizes and thumbnails. Orbit line is 6 units with two soft accent layers behind it; the file icon peaks about 2.5x its resting size; the landing is two rings and a one-off edge light on the phone, then the preview opens. Reduced motion and no-JS show the final frame (preview open, line drawn, no rings).
@@ -201,7 +209,7 @@ gh api "repos/nisar87/OrbitDrive/actions/runs?per_page=10" --jq '.workflow_runs[
 Toolchain: .NET SDK 10.0.x (CI 10.0.404), Node 22, Playwright 1.65, TypeScript 7, Vite 8, React 19.
 
 
-## Console redesign (merged to `main` 2026-11-21; released as desktop 0.1.13)
+## Console redesign (merged to `main` 2026-11-21; released as desktop 0.1.13; later superseded by the R64 desktop redesign below)
 - Done and green in CI (7db0537): shell + tokens + shared components; Home, Shared folders, Devices, Activity, Settings (all XAML + view models). Design doc: `docs/design/console-redesign.md`; screenshots: `docs/evidence/screenshots/console-redesign/`.
 - Toasts done and green (0808bef): Deny + Review only (never Approve), plain finished-transfer notice, tray-balloon fallback; notice rules unit-tested in Core. File-type icons in the web explorer (cae9a4a).
 - Next: tray flyout, rebuild the update panel as XAML, accessibility checks on Windows 11 (owner).
@@ -233,7 +241,7 @@ Owner feedback: the administrator panel was one scrolling page of stacked forms 
 - **Next, if the owner agrees:** desktop (WPF) design pass with the same principles; it is a separate phase and has not been started.
 - Services page no longer says organisation admin tools are missing.
 
-## Desktop redesign (branch `feature/desktop-redesign`, from `main` ef73407), 2026-11-25
+## Desktop redesign R64 (branch `feature/desktop-redesign`, from `main` ef73407), 2026-11-25; now on `main`
 
 Owner request: give the Windows app the same treatment as the redesigned web admin and organisation panels. WPF layer only (views, view-model wording, tokens, one small scroll helper, one new UI-test check); no change to the agent, protocol, security behaviour, update or signing code, and no new feature. Matrix row R64, design in `docs/design/console-redesign.md` section 12.
 
