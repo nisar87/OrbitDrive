@@ -40,13 +40,13 @@ async function newPage() {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light' });
   return { ctx, page: await ctx.newPage() };
 }
-async function shot(page, id, what) {
-  await sleep(700);
+async function shot(page, id, what, quick = false) {
+  if (!quick) await sleep(700);
   await page.screenshot({ path: join(out, `${id}.png`) });
   manifest.captures.push({ file: `${id}.png`, id, what });
 }
-async function step(page, id, what, fn) {
-  try { await fn(); await shot(page, id, what); }
+async function step(page, id, what, fn, quick = false) {
+  try { await fn(); await shot(page, id, what, quick); }
   catch (e) { manifest.failed.push({ id, error: String(e.message).split('\n')[0] }); try { await page.screenshot({ path: join(out, 'failed', `${id}.png`) }); } catch { /* page gone */ } }
 }
 async function signInStart(page, email) {
@@ -63,8 +63,8 @@ async function pairInBrowser(page, agent, capture) {
   await agent.next('pairing_claimed');
   agent.send('approve');
   if (capture) await step(page, 'app-01-pairing-success', 'Pairing approved: the PC and the phone joined by an orbit line', async () => {
-    await page.getByTestId('paired-connect').waitFor({ timeout: 20000 }); await sleep(900);
-  });
+    await page.getByTestId('paired-connect').waitFor({ timeout: 20000 }); await sleep(500);   // the orbit line is drawn for 1.8 s; take the picture while it is on screen
+  }, true);
   await page.getByRole('region', { name: "This account's PCs" }).waitFor({ timeout: 30000 });
 }
 async function openApp(page, name) {
